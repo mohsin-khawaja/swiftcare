@@ -15,50 +15,42 @@ export default function CategoryCard({
   onClick,
   color,
 }: CategoryCardProps) {
-  const colorClasses = {
-    blue: 'bg-blue-50 border-blue-200 hover:border-blue-400 hover:shadow-blue-200',
-    green: 'bg-green-50 border-green-200 hover:border-green-400 hover:shadow-green-200',
-    purple: 'bg-purple-50 border-purple-200 hover:border-purple-400 hover:shadow-purple-200',
+  const tintClasses = {
+    blue: 'from-[#eaf3fc] to-white',
+    green: 'from-[#e7f7f1] to-white',
+    purple: 'from-[#f0ecfe] to-white',
   };
 
-  const iconColorClasses = {
-    blue: 'bg-[#0066cc]',
-    green: 'bg-[#00a676]',
-    purple: 'bg-[#7c3aed]',
+  const iconGradient = {
+    blue: 'from-[#0b5cad] to-[#0a7ea4]',
+    green: 'from-[#0e9f82] to-[#0a7ea4]',
+    purple: 'from-[#7c5cff] to-[#5b6bf5]',
+  };
+
+  const arrowColor = {
+    blue: 'text-[#0b5cad]',
+    green: 'text-[#0e9f82]',
+    purple: 'text-[#7c5cff]',
   };
 
   return (
     <button
       onClick={onClick}
-      className={`
-        ${colorClasses[color]}
-        border-2 rounded-2xl p-8
-        hover:shadow-xl transition-all duration-200
-        active:scale-[0.98]
-        w-full text-left
-        touch-button
-      `}
+      className={`group surface-card hover-lift touch-button flex h-full w-full flex-col items-center bg-gradient-to-b ${tintClasses[color]} p-8 text-center`}
     >
-      <div className="flex flex-col items-center text-center">
-        {/* Icon */}
-        <div
-          className={`
-          ${iconColorClasses[color]}
-          w-20 h-20 rounded-full
-          flex items-center justify-center
-          mb-4
-          shadow-lg
-        `}
-        >
-          {icon}
-        </div>
-
-        {/* Title */}
-        <h3 className="text-2xl font-bold text-gray-800 mb-2">{title}</h3>
-
-        {/* Description */}
-        <p className="text-lg text-gray-600">{description}</p>
+      <div
+        className={`mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br ${iconGradient[color]} shadow-lg shadow-black/5`}
+      >
+        {icon}
       </div>
+      <h3 className="mb-2 text-2xl font-bold tracking-tight text-gray-900">{title}</h3>
+      <p className="text-base leading-relaxed text-[#5b6b80]">{description}</p>
+      <span
+        className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${arrowColor[color]} transition-transform duration-200 group-hover:translate-x-0.5`}
+      >
+        Select
+        <span aria-hidden="true">→</span>
+      </span>
     </button>
   );
 }

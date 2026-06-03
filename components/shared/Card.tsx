@@ -15,15 +15,15 @@ export default function Card({
   hover = false,
   padding = 'large',
 }: CardProps) {
-  const baseStyles = 'bg-white rounded-xl shadow-md border border-gray-200';
+  const baseStyles = 'surface-card';
   const hoverStyles = hover
-    ? 'cursor-pointer hover:shadow-lg hover:border-[#0066cc] transition-all duration-200 active:scale-[0.98]'
+    ? 'cursor-pointer hover-lift hover:border-[#bcd6ec]'
     : '';
 
   const paddingStyles = {
-    small: 'p-4',
-    medium: 'p-6',
-    large: 'p-8',
+    small: 'p-5',
+    medium: 'p-7',
+    large: 'p-9 sm:p-10',
   };
 
   const Component = onClick ? 'button' : 'div';

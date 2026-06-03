@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { MapPin, Stethoscope } from 'lucide-react';
 import Button from '@/components/shared/Button';
 import Disclaimer from '@/components/shared/Disclaimer';
 import { Recommendation } from '@/lib/types/recommendation';
@@ -29,60 +30,54 @@ export default function EscalationPage() {
   const redFlags = recommendation?.redFlags ?? [];
 
   return (
-    <div className="kiosk-container bg-gradient-to-br from-blue-50 to-green-50">
+    <div className="kiosk-container app-bg">
       {/* Header */}
-      <div className="bg-[#0066cc] text-white py-6 px-4 shadow-lg">
-        <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-3xl font-bold mb-1">Please See Our Pharmacist</h1>
-          <p className="text-lg opacity-90">A member of our pharmacy team is ready to help.</p>
+      <header className="app-header">
+        <div className="mx-auto max-w-3xl px-6 py-7 text-center">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Let&apos;s connect you with a pharmacist</h1>
+          <p className="mt-1 text-white/85">A member of our pharmacy team is ready to help.</p>
         </div>
-      </div>
+      </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="max-w-3xl w-full">
-          <div className="bg-white rounded-xl shadow-md border border-gray-200 p-8">
+      <div className="flex flex-1 items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-2xl">
+          <div className="surface-card p-8 sm:p-10">
             {/* Icon */}
-            <div className="text-center mb-6">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
-                <svg
-                  className="w-12 h-12 text-[#0066cc]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4z"
-                  />
-                </svg>
+            <div className="mb-7 text-center">
+              <div className="mx-auto mb-5 inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] shadow-lg shadow-[#0a7ea4]/30">
+                <Stethoscope className="h-10 w-10 text-white" strokeWidth={1.9} />
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              <h2 className="text-2xl font-bold tracking-tight text-gray-900">
                 Let&apos;s get you the right help
               </h2>
-              <p className="text-lg text-gray-600">{reason}</p>
+              <p className="mx-auto mt-2 max-w-md text-lg leading-relaxed text-[#5b6b80]">{reason}</p>
             </div>
 
             {/* Generic, non-diagnostic reasons */}
             {isRedFlag && redFlags.length > 0 && (
-              <div className="rounded-lg bg-amber-50 border border-amber-200 p-5 mb-6">
-                <p className="text-sm font-semibold uppercase tracking-wide text-amber-800 mb-2">
+              <div className="mb-6 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-5">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
                   Why we&apos;re recommending a pharmacist
                 </p>
-                <ul className="list-disc list-inside text-base text-amber-900 space-y-1">
+                <ul className="space-y-1.5">
                   {redFlags.map((flag, i) => (
-                    <li key={i}>{flag}</li>
+                    <li key={i} className="flex gap-2.5 text-[15px] text-amber-900">
+                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" />
+                      <span>{flag}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
             )}
 
             {/* What to do next */}
-            <div className="rounded-lg bg-blue-50 p-5 mb-6 text-center">
-              <p className="text-lg text-gray-800">
-                Please approach the <span className="font-semibold">pharmacy counter</span>, and a
+            <div className="mb-7 flex items-center gap-3 rounded-2xl border border-[#cfe0ee] bg-[#eef6fc] p-5">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#0a7ea4] text-white">
+                <MapPin className="h-5 w-5" strokeWidth={1.9} />
+              </div>
+              <p className="text-[15px] leading-relaxed text-gray-800">
+                Please approach the <span className="font-semibold">pharmacy counter</span> — a
                 pharmacist will be happy to assist you.
               </p>
             </div>
@@ -97,9 +92,9 @@ export default function EscalationPage() {
       </div>
 
       {/* Footer */}
-      <div className="bg-gray-100 py-4 px-4 text-center text-sm text-gray-600">
-        <p>Need immediate assistance? Please speak with a pharmacist at the counter.</p>
-      </div>
+      <footer className="px-4 py-5 text-center text-sm text-[#7a899c]">
+        Need immediate assistance? Please speak with a pharmacist at the counter.
+      </footer>
     </div>
   );
 }

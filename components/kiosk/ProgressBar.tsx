@@ -9,15 +9,15 @@ export default function ProgressBar({ current, total, className = '' }: Progress
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-lg font-medium text-gray-700">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-sm font-semibold uppercase tracking-wide text-white/80">
           Question {current} of {total}
         </span>
-        <span className="text-lg font-medium text-[#0066cc]">{Math.round(percentage)}%</span>
+        <span className="text-sm font-bold text-white">{Math.round(percentage)}%</span>
       </div>
-      <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/25">
         <div
-          className="bg-[#0066cc] h-3 rounded-full transition-all duration-300 ease-out"
+          className="h-2.5 rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-500 ease-out"
           style={{ width: `${percentage}%` }}
         />
       </div>

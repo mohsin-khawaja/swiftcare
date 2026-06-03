@@ -1,9 +1,32 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
 import Button from '@/components/shared/Button';
-import Card from '@/components/shared/Card';
 import Disclaimer from '@/components/shared/Disclaimer';
+
+const STEPS = [
+  {
+    n: 1,
+    title: 'Choose a category',
+    body: 'Tell us the type of symptom you need help with.',
+  },
+  {
+    n: 2,
+    title: 'Answer a few questions',
+    body: 'Quick, simple questions about how you feel.',
+  },
+  {
+    n: 3,
+    title: 'Get safe recommendations',
+    body: 'Personalized OTC options — or a pharmacist referral.',
+  },
+  {
+    n: 4,
+    title: 'Print or ask for help',
+    body: 'Take a summary with you, or speak to our team.',
+  },
+];
 
 export default function KioskWelcomePage() {
   const router = useRouter();
@@ -13,99 +36,80 @@ export default function KioskWelcomePage() {
   };
 
   return (
-    <div className="kiosk-container bg-gradient-to-br from-blue-50 to-green-50">
+    <div className="kiosk-container app-bg">
       {/* Header */}
-      <div className="bg-[#0066cc] text-white py-6 px-4 shadow-lg">
-        <div className="max-w-5xl mx-auto text-center">
-          <h1 className="text-4xl font-bold mb-2">SwiftCare OTC Kiosk</h1>
-          <p className="text-xl opacity-90">Pharmacy Product Recommendation Assistant</p>
+      <header className="app-header">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-7">
+          <div className="flex items-center gap-4">
+            <div className="brand-badge flex h-12 w-12 items-center justify-center rounded-2xl">
+              <Stethoscope className="h-7 w-7 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">SwiftCare OTC</h1>
+              <p className="text-sm text-white/80">Self-service pharmacy assistant</p>
+            </div>
+          </div>
+          <div className="brand-badge hidden items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-white sm:flex">
+            <ShieldCheck className="h-4 w-4 text-emerald-300" strokeWidth={2} />
+            Secure &amp; private
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="max-w-3xl w-full">
-          <Card padding="large">
-            {/* Welcome Message */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-[#00a676] rounded-full mb-4">
-                <svg
-                  className="w-12 h-12 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
-                  />
-                </svg>
+      {/* Main */}
+      <div className="flex flex-1 items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-3xl">
+          <div className="surface-card p-8 sm:p-10">
+            {/* Welcome */}
+            <div className="mb-9 text-center">
+              <div className="mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0e9f82] to-[#0a7ea4] shadow-lg shadow-[#0e9f82]/30">
+                <HeartPulse className="h-9 w-9 text-white" strokeWidth={2} />
               </div>
-              <h2 className="kiosk-heading text-gray-800 mb-4">Welcome!</h2>
-              <p className="kiosk-text text-gray-600 max-w-2xl mx-auto">
-                This kiosk will help you find the right over-the-counter products for your symptoms.
+              <h2 className="kiosk-heading mb-3 text-gray-900">Welcome</h2>
+              <p className="kiosk-text mx-auto max-w-xl">
+                Let&apos;s help you find the right over-the-counter product for your symptoms —
+                safely and in just a few steps.
               </p>
             </div>
 
-            {/* Instructions */}
-            <div className="bg-blue-50 rounded-lg p-6 mb-6">
-              <h3 className="text-2xl font-semibold text-gray-800 mb-4">How it works:</h3>
-              <div className="space-y-3 text-lg text-gray-700">
-                <div className="flex items-start">
-                  <span className="inline-flex items-center justify-center w-8 h-8 bg-[#0066cc] text-white rounded-full mr-3 flex-shrink-0 font-bold">
-                    1
-                  </span>
-                  <p>Select your symptom category</p>
+            {/* Step cards */}
+            <div className="mb-8 grid gap-4 sm:grid-cols-2">
+              {STEPS.map((step) => (
+                <div
+                  key={step.n}
+                  className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-gradient-to-br from-white to-[#f7fafd] p-5"
+                >
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] text-base font-bold text-white shadow-sm">
+                    {step.n}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-800">{step.title}</h3>
+                    <p className="mt-0.5 text-sm leading-snug text-[#5b6b80]">{step.body}</p>
+                  </div>
                 </div>
-                <div className="flex items-start">
-                  <span className="inline-flex items-center justify-center w-8 h-8 bg-[#0066cc] text-white rounded-full mr-3 flex-shrink-0 font-bold">
-                    2
-                  </span>
-                  <p>Answer a few simple questions about your symptoms</p>
-                </div>
-                <div className="flex items-start">
-                  <span className="inline-flex items-center justify-center w-8 h-8 bg-[#0066cc] text-white rounded-full mr-3 flex-shrink-0 font-bold">
-                    3
-                  </span>
-                  <p>Receive personalized product recommendations</p>
-                </div>
-                <div className="flex items-start">
-                  <span className="inline-flex items-center justify-center w-8 h-8 bg-[#0066cc] text-white rounded-full mr-3 flex-shrink-0 font-bold">
-                    4
-                  </span>
-                  <p>Print your results or speak with a pharmacist</p>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Disclaimer */}
             <Disclaimer className="mb-8" />
 
-            {/* Action Buttons */}
-            <div className="space-y-4">
+            {/* Actions */}
+            <div className="space-y-3">
               <Button variant="primary" size="large" fullWidth onClick={handleStart}>
-                I Understand - Let's Begin
+                I Understand — Let&apos;s Begin
+                <span aria-hidden="true">→</span>
               </Button>
-
-              <Button
-                variant="outline"
-                size="medium"
-                fullWidth
-                onClick={() => router.push('/')}
-              >
+              <Button variant="outline" size="medium" fullWidth onClick={() => router.push('/')}>
                 Cancel
               </Button>
             </div>
-          </Card>
+          </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div className="bg-gray-100 py-4 px-4 text-center text-sm text-gray-600">
-        <p>Need immediate assistance? Please speak with a pharmacist at the counter.</p>
-      </div>
+      <footer className="px-4 py-5 text-center text-sm text-[#7a899c]">
+        Need immediate assistance? Please speak with a pharmacist at the counter.
+      </footer>
     </div>
   );
 }

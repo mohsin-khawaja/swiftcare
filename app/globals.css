@@ -1,13 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #1f2937;
-  --primary: #0066cc;
-  --primary-dark: #0052a3;
-  --secondary: #00a676;
-  --warning: #ff6b35;
-  --danger: #dc2626;
+  --background: #f4f8fb;
+  --foreground: #0f1b2d;
+  --muted: #5b6b80;
+
+  /* Brand */
+  --primary: #0b5cad;
+  --primary-dark: #094a8c;
+  --teal: #0a7ea4;
+  --secondary: #0e9f82;
+  --accent: #7c5cff;
+  --warning: #d97706;
+  --danger: #e5484d;
+
+  /* Brand gradient ties the blue + teal + green identity together */
+  --brand-gradient: linear-gradient(120deg, #0b5cad 0%, #0a7ea4 55%, #109e8a 100%);
+
+  /* Soft, layered shadows */
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 2px 8px rgba(16, 24, 40, 0.05), 0 16px 36px -12px rgba(16, 24, 40, 0.12);
+  --shadow-float: 0 8px 24px rgba(16, 24, 40, 0.10), 0 24px 60px -20px rgba(16, 24, 40, 0.22);
+  --ring: 0 0 0 4px rgba(10, 126, 164, 0.22);
+
+  /* Height of the global top status bar */
+  --statusbar-h: 2.75rem;
 }
 
 @theme inline {
@@ -25,49 +42,162 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Kiosk-specific styles */
+/* ---------- App backdrop: soft, premium gradient with subtle glows ---------- */
+.app-bg {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(1100px 560px at 100% -10%, rgba(16, 158, 138, 0.12), transparent 60%),
+    radial-gradient(950px 520px at -10% 0%, rgba(11, 92, 173, 0.12), transparent 55%),
+    radial-gradient(820px 560px at 50% 118%, rgba(124, 92, 255, 0.07), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ---------- Polished gradient header ---------- */
+.app-header {
+  position: relative;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 18px 40px -22px rgba(10, 126, 164, 0.65);
+  border-bottom-left-radius: 1.75rem;
+  border-bottom-right-radius: 1.75rem;
+  overflow: hidden;
+}
+.app-header::after {
+  /* faint top highlight + soft glow for depth */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(600px 200px at 12% -40%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(500px 220px at 100% 0%, rgba(255, 255, 255, 0.12), transparent 70%);
+  pointer-events: none;
+}
+.app-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Small frosted brand badge used inside headers */
+.brand-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---------- Cards ---------- */
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #e9eef5;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+}
+.hover-lift:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* ---------- Kiosk layout helpers ---------- */
 .kiosk-container {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--statusbar-h));
   display: flex;
   flex-direction: column;
 }
 
+/* Full-height area that accounts for the global status bar */
+.screen-min {
+  min-height: calc(100vh - var(--statusbar-h));
+}
+
+/* Smooth, consistent interaction transitions everywhere */
+:where(button, a, [role="button"], input, .hover-lift) {
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.2s ease, transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+}
+
+/* Sticky checkout-style action bar used on the results screen */
+.action-bar {
+  background: rgba(255, 255, 255, 0.82);
+  border-top: 1px solid rgba(16, 24, 40, 0.06);
+  box-shadow: 0 -8px 30px -16px rgba(16, 24, 40, 0.25);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
 .touch-button {
-  min-height: 60px;
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s ease;
   touch-action: manipulation;
   user-select: none;
 }
-
 .touch-button:active {
   transform: scale(0.98);
 }
 
-/* Large, readable text for kiosk */
 .kiosk-heading {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .kiosk-text {
-  font-size: 1.25rem;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
   line-height: 1.6;
+  color: var(--muted);
 }
 
-/* Print styles */
+/* Gradient text for premium headings */
+.brand-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible focus ring for any interactive element */
+:where(button, a, [role="button"]):focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: 0.85rem;
+}
+
+/* ---------- Print styles ---------- */
 @media print {
   .no-print {
     display: none !important;
   }
-
+  .app-bg,
   body {
-    background: white;
-    color: black;
+    background: #ffffff !important;
+    color: #000 !important;
+  }
+  .surface-card,
+  .glass-card {
+    box-shadow: none !important;
+    border: 1px solid #d8dee8 !important;
+    backdrop-filter: none !important;
   }
 }

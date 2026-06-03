@@ -57,11 +57,13 @@ export default function QuestionCard({ question, value, onChange }: QuestionCard
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+    <div className="surface-card p-7 sm:p-9 mb-6">
       {/* Question Text */}
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-800 leading-tight">{question.text}</h2>
-        {question.required && <span className="text-red-500 text-xl ml-2">*</span>}
+        <h2 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-gray-900">
+          {question.text}
+          {question.required && <span className="ml-2 align-top text-lg text-[#e5484d]">*</span>}
+        </h2>
       </div>
 
       {/* Answer Options */}
@@ -73,7 +75,7 @@ export default function QuestionCard({ question, value, onChange }: QuestionCard
               type="number"
               value={numberInput}
               onChange={handleNumberChange}
-              className="w-full max-w-md px-6 py-5 text-2xl border-2 border-gray-300 rounded-lg focus:border-[#0066cc] focus:outline-none focus:ring-2 focus:ring-[#0066cc]/20 transition-all"
+              className="w-full max-w-md rounded-2xl border-2 border-gray-200 bg-[#f9fbfd] px-6 py-5 text-2xl transition-all focus:border-[#0a7ea4] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0a7ea4]/15"
               placeholder="Enter your age"
               min="0"
               max="120"
@@ -91,10 +93,10 @@ export default function QuestionCard({ question, value, onChange }: QuestionCard
                   key={option}
                   type="button"
                   onClick={() => handleYesNo(option)}
-                  className={`px-8 py-6 text-2xl font-medium rounded-lg border-2 transition-all duration-200 ${
+                  className={`rounded-2xl border-2 px-8 py-6 text-2xl font-semibold transition-all duration-200 ${
                     isSelected
-                      ? 'bg-[#0066cc] text-white border-[#0066cc] shadow-lg scale-105'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#0066cc] hover:bg-blue-50'
+                      ? 'border-transparent bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] text-white shadow-lg shadow-[#0a7ea4]/25'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-[#0a7ea4] hover:bg-[#f2f8fc]'
                   }`}
                 >
                   {option.charAt(0).toUpperCase() + option.slice(1)}
@@ -114,10 +116,10 @@ export default function QuestionCard({ question, value, onChange }: QuestionCard
                   key={index}
                   type="button"
                   onClick={() => handleSingleChoice(option)}
-                  className={`w-full text-left px-6 py-5 text-xl font-medium rounded-lg border-2 transition-all duration-200 ${
+                  className={`w-full rounded-2xl border-2 px-6 py-5 text-left text-xl font-medium transition-all duration-200 ${
                     isSelected
-                      ? 'bg-[#0066cc] text-white border-[#0066cc] shadow-lg'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#0066cc] hover:bg-blue-50'
+                      ? 'border-transparent bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] text-white shadow-lg shadow-[#0a7ea4]/25'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-[#0a7ea4] hover:bg-[#f2f8fc]'
                   }`}
                 >
                   <div className="flex items-center">
@@ -147,10 +149,10 @@ export default function QuestionCard({ question, value, onChange }: QuestionCard
                   key={index}
                   type="button"
                   onClick={() => handleMultipleChoice(option)}
-                  className={`w-full text-left px-6 py-5 text-xl font-medium rounded-lg border-2 transition-all duration-200 ${
+                  className={`w-full rounded-2xl border-2 px-6 py-5 text-left text-xl font-medium transition-all duration-200 ${
                     isSelected
-                      ? 'bg-[#0066cc] text-white border-[#0066cc] shadow-lg'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#0066cc] hover:bg-blue-50'
+                      ? 'border-transparent bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] text-white shadow-lg shadow-[#0a7ea4]/25'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-[#0a7ea4] hover:bg-[#f2f8fc]'
                   }`}
                 >
                   <div className="flex items-center">

@@ -52,13 +52,20 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="app-bg screen-min p-5 sm:p-8">
+      <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">Admin Dashboard</h1>
-            <p className="text-lg text-gray-600">Product inventory management</p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] shadow-lg shadow-[#0a7ea4]/25">
+              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-gray-900">Inventory</h1>
+              <p className="text-[#5b6b80]">Product &amp; stock management</p>
+            </div>
           </div>
           <Button variant="outline" size="small" onClick={() => router.push('/')}>
             ← Back to Home
@@ -66,24 +73,24 @@ export default function AdminDashboard() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <StatCard label="Total Products" value={stats.total} color="text-gray-800" />
-          <StatCard label="In Stock" value={stats.inStock} color="text-[#00a676]" />
-          <StatCard label="Out of Stock" value={stats.outOfStock} color="text-[#dc2626]" />
-          <StatCard label="Low Stock" value={stats.lowStock} color="text-[#ff6b35]" />
+        <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <StatCard label="Total Products" value={stats.total} tone="neutral" />
+          <StatCard label="In Stock" value={stats.inStock} tone="green" />
+          <StatCard label="Out of Stock" value={stats.outOfStock} tone="red" />
+          <StatCard label="Low Stock" value={stats.lowStock} tone="orange" />
         </div>
 
         {/* Category filter */}
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div className="mb-4 flex flex-wrap gap-2">
           {(['all', 'headache', 'cough-cold', 'allergies'] as CategoryFilter[]).map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium border-2 transition-all ${
+              className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
                 filter === cat
-                  ? 'bg-[#0066cc] text-white border-[#0066cc]'
-                  : 'bg-white text-gray-700 border-gray-300 hover:border-[#0066cc]'
+                  ? 'border-transparent bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] text-white shadow-sm'
+                  : 'border-gray-200 bg-white text-gray-700 hover:border-[#0a7ea4] hover:text-[#0a7ea4]'
               }`}
             >
               {cat === 'all' ? 'All' : CATEGORY_LABELS[cat]}
@@ -95,14 +102,14 @@ export default function AdminDashboard() {
         <Card padding="small" className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b-2 border-gray-200 text-sm uppercase tracking-wide text-gray-500">
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Active Ingredient</th>
-                <th className="px-4 py-3">Aisle</th>
-                <th className="px-4 py-3 text-center">Stock</th>
-                <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-4 py-3 text-center">Action</th>
+              <tr className="border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3.5">Product</th>
+                <th className="px-4 py-3.5">Category</th>
+                <th className="px-4 py-3.5">Active Ingredient</th>
+                <th className="px-4 py-3.5">Aisle</th>
+                <th className="px-4 py-3.5 text-center">Stock</th>
+                <th className="px-4 py-3.5 text-center">Status</th>
+                <th className="px-4 py-3.5 text-center">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -181,16 +188,26 @@ export default function AdminDashboard() {
 function StatCard({
   label,
   value,
-  color,
+  tone,
 }: {
   label: string;
   value: number;
-  color: string;
+  tone: 'neutral' | 'green' | 'red' | 'orange';
 }) {
+  const toneStyles = {
+    neutral: { value: 'text-gray-900', dot: 'bg-gray-300' },
+    green: { value: 'text-[#0e9f82]', dot: 'bg-[#0e9f82]' },
+    red: { value: 'text-[#e5484d]', dot: 'bg-[#e5484d]' },
+    orange: { value: 'text-[#d97706]', dot: 'bg-[#d97706]' },
+  }[tone];
+
   return (
-    <Card padding="medium">
-      <p className="text-sm font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <p className={`text-3xl font-bold mt-1 ${color}`}>{value}</p>
-    </Card>
+    <div className="surface-card p-6">
+      <div className="mb-2 flex items-center gap-2">
+        <span className={`h-2 w-2 rounded-full ${toneStyles.dot}`} />
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+      </div>
+      <p className={`text-4xl font-bold tracking-tight ${toneStyles.value}`}>{value}</p>
+    </div>
   );
 }
