@@ -60,11 +60,7 @@ export default function CategoriesPage() {
   ];
 
   const handleCategorySelect = (categoryId: string) => {
-    // For now, we'll just log it. Later this will navigate to questionnaire
-    console.log('Selected category:', categoryId);
-    // TODO: Navigate to questionnaire page
-    // router.push(`/kiosk/questionnaire/${categoryId}`);
-    alert(`Category "${categoryId}" selected. Questionnaire coming in Phase 2!`);
+    router.push(`/kiosk/questionnaire/${categoryId}`);
   };
 
   return (

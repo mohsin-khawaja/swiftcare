@@ -1,0 +1,291 @@
+import { Question } from '../types/question';
+
+// Headache Questionnaire
+export const HEADACHE_QUESTIONS: Question[] = [
+  {
+    id: 'h1',
+    category: 'headache',
+    order: 1,
+    text: 'What is your age?',
+    type: 'number',
+    isRedFlag: true,
+    required: true,
+  },
+  {
+    id: 'h2',
+    category: 'headache',
+    order: 2,
+    text: 'Are you pregnant or breastfeeding?',
+    type: 'yes-no',
+    isRedFlag: true,
+    redFlagAnswers: ['yes'],
+    required: true,
+  },
+  {
+    id: 'h3',
+    category: 'headache',
+    order: 3,
+    text: 'How severe is your headache?',
+    type: 'single-choice',
+    options: ['Mild', 'Moderate', 'Severe / Worst headache of my life'],
+    isRedFlag: true,
+    redFlagAnswers: ['Severe / Worst headache of my life'],
+    required: true,
+  },
+  {
+    id: 'h4',
+    category: 'headache',
+    order: 4,
+    text: 'Do you have any of the following symptoms?',
+    type: 'multiple-choice',
+    options: [
+      'Fever over 101°F',
+      'Stiff neck',
+      'Vision changes',
+      'Confusion',
+      'Nausea or vomiting',
+      'None of the above',
+    ],
+    isRedFlag: true,
+    redFlagAnswers: ['Fever over 101°F', 'Stiff neck', 'Vision changes', 'Confusion'],
+    required: true,
+  },
+  {
+    id: 'h5',
+    category: 'headache',
+    order: 5,
+    text: 'How long have you had this headache?',
+    type: 'single-choice',
+    options: ['Less than 24 hours', '1-3 days', 'More than 3 days'],
+    isRedFlag: true,
+    redFlagAnswers: ['More than 3 days'],
+    required: true,
+  },
+  {
+    id: 'h6',
+    category: 'headache',
+    order: 6,
+    text: 'Do you have any liver or kidney problems?',
+    type: 'yes-no',
+    required: true,
+  },
+  {
+    id: 'h7',
+    category: 'headache',
+    order: 7,
+    text: 'Are you currently taking any other medications?',
+    type: 'yes-no',
+    required: true,
+  },
+];
+
+// Cough/Cold Questionnaire
+export const COUGH_COLD_QUESTIONS: Question[] = [
+  {
+    id: 'c1',
+    category: 'cough-cold',
+    order: 1,
+    text: 'What is your age?',
+    type: 'number',
+    isRedFlag: true,
+    required: true,
+  },
+  {
+    id: 'c2',
+    category: 'cough-cold',
+    order: 2,
+    text: 'Are you pregnant or breastfeeding?',
+    type: 'yes-no',
+    isRedFlag: true,
+    redFlagAnswers: ['yes'],
+    required: true,
+  },
+  {
+    id: 'c3',
+    category: 'cough-cold',
+    order: 3,
+    text: 'What are your main symptoms?',
+    type: 'multiple-choice',
+    options: [
+      'Cough',
+      'Congestion',
+      'Runny nose',
+      'Sore throat',
+      'Fever',
+      'Body aches',
+    ],
+    required: true,
+  },
+  {
+    id: 'c4',
+    category: 'cough-cold',
+    order: 4,
+    text: 'Do you have any of the following serious symptoms?',
+    type: 'multiple-choice',
+    options: [
+      'Chest pain',
+      'Difficulty breathing',
+      'Wheezing',
+      'Blood in cough or mucus',
+      'Rapid heart rate',
+      'None of the above',
+    ],
+    isRedFlag: true,
+    redFlagAnswers: [
+      'Chest pain',
+      'Difficulty breathing',
+      'Wheezing',
+      'Blood in cough or mucus',
+      'Rapid heart rate',
+    ],
+    required: true,
+  },
+  {
+    id: 'c5',
+    category: 'cough-cold',
+    order: 5,
+    text: 'How long have you had these symptoms?',
+    type: 'single-choice',
+    options: ['Less than 3 days', '3-7 days', 'More than 7 days'],
+    isRedFlag: true,
+    redFlagAnswers: ['More than 7 days'],
+    required: true,
+  },
+  {
+    id: 'c6',
+    category: 'cough-cold',
+    order: 6,
+    text: 'Do you have asthma or other chronic lung conditions?',
+    type: 'yes-no',
+    required: true,
+  },
+  {
+    id: 'c7',
+    category: 'cough-cold',
+    order: 7,
+    text: 'Do you have high blood pressure or heart disease?',
+    type: 'yes-no',
+    required: true,
+  },
+  {
+    id: 'c8',
+    category: 'cough-cold',
+    order: 8,
+    text: 'Are you currently taking any other medications?',
+    type: 'yes-no',
+    required: true,
+  },
+];
+
+// Allergies Questionnaire
+export const ALLERGY_QUESTIONS: Question[] = [
+  {
+    id: 'a1',
+    category: 'allergies',
+    order: 1,
+    text: 'What is your age?',
+    type: 'number',
+    isRedFlag: true,
+    required: true,
+  },
+  {
+    id: 'a2',
+    category: 'allergies',
+    order: 2,
+    text: 'Are you pregnant or breastfeeding?',
+    type: 'yes-no',
+    isRedFlag: true,
+    redFlagAnswers: ['yes'],
+    required: true,
+  },
+  {
+    id: 'a3',
+    category: 'allergies',
+    order: 3,
+    text: 'What are your allergy symptoms?',
+    type: 'multiple-choice',
+    options: [
+      'Sneezing',
+      'Runny nose',
+      'Itchy eyes',
+      'Nasal congestion',
+      'Itchy skin/hives',
+      'Watery eyes',
+    ],
+    required: true,
+  },
+  {
+    id: 'a4',
+    category: 'allergies',
+    order: 4,
+    text: 'Do you have any of the following severe symptoms?',
+    type: 'multiple-choice',
+    options: [
+      'Swelling of face or throat',
+      'Difficulty breathing',
+      'Hives all over body',
+      'Rapid heart rate',
+      'Dizziness',
+      'None of the above',
+    ],
+    isRedFlag: true,
+    redFlagAnswers: [
+      'Swelling of face or throat',
+      'Difficulty breathing',
+      'Hives all over body',
+      'Rapid heart rate',
+      'Dizziness',
+    ],
+    required: true,
+  },
+  {
+    id: 'a5',
+    category: 'allergies',
+    order: 5,
+    text: 'How long have you had these symptoms?',
+    type: 'single-choice',
+    options: ['Less than 3 days', '3-7 days', 'More than 7 days'],
+    isRedFlag: true,
+    redFlagAnswers: ['More than 7 days'],
+    required: true,
+  },
+  {
+    id: 'a6',
+    category: 'allergies',
+    order: 6,
+    text: 'When do your symptoms occur?',
+    type: 'single-choice',
+    options: ['Seasonal (spring/fall)', 'Year-round', 'After specific exposures'],
+    required: true,
+  },
+  {
+    id: 'a7',
+    category: 'allergies',
+    order: 7,
+    text: 'Do you have glaucoma or an enlarged prostate?',
+    type: 'yes-no',
+    required: true,
+  },
+  {
+    id: 'a8',
+    category: 'allergies',
+    order: 8,
+    text: 'Are you currently taking any other medications?',
+    type: 'yes-no',
+    required: true,
+  },
+];
+
+// Helper function to get questions by category
+export function getQuestionsByCategory(category: string): Question[] {
+  switch (category) {
+    case 'headache':
+      return HEADACHE_QUESTIONS;
+    case 'cough-cold':
+      return COUGH_COLD_QUESTIONS;
+    case 'allergies':
+      return ALLERGY_QUESTIONS;
+    default:
+      return [];
+  }
+}
