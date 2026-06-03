@@ -4,32 +4,17 @@ import { useRouter } from 'next/navigation';
 import { HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
 import Button from '@/components/shared/Button';
 import Disclaimer from '@/components/shared/Disclaimer';
-
-const STEPS = [
-  {
-    n: 1,
-    title: 'Choose a category',
-    body: 'Tell us the type of symptom you need help with.',
-  },
-  {
-    n: 2,
-    title: 'Answer a few questions',
-    body: 'Quick, simple questions about how you feel.',
-  },
-  {
-    n: 3,
-    title: 'Get safe recommendations',
-    body: 'Personalized OTC options — or a pharmacist referral.',
-  },
-  {
-    n: 4,
-    title: 'Print or ask for help',
-    body: 'Take a summary with you, or speak to our team.',
-  },
-];
+import { useT } from '@/lib/i18n/LanguageProvider';
 
 export default function KioskWelcomePage() {
   const router = useRouter();
+  const { t } = useT();
+
+  const steps = [1, 2, 3, 4].map((n) => ({
+    n,
+    title: t(`welcome.step${n}Title`),
+    body: t(`welcome.step${n}Body`),
+  }));
 
   const handleStart = () => {
     router.push('/kiosk/categories');
@@ -46,12 +31,12 @@ export default function KioskWelcomePage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">SwiftCare OTC</h1>
-              <p className="text-sm text-white/80">Self-service pharmacy assistant</p>
+              <p className="text-sm text-white/80">{t('welcome.headerSubtitle')}</p>
             </div>
           </div>
           <div className="brand-badge hidden items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-white sm:flex">
             <ShieldCheck className="h-4 w-4 text-emerald-300" strokeWidth={2} />
-            Secure &amp; private
+            {t('welcome.securePrivate')}
           </div>
         </div>
       </header>
@@ -65,16 +50,13 @@ export default function KioskWelcomePage() {
               <div className="mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0e9f82] to-[#0a7ea4] shadow-lg shadow-[#0e9f82]/30">
                 <HeartPulse className="h-9 w-9 text-white" strokeWidth={2} />
               </div>
-              <h2 className="kiosk-heading mb-3 text-gray-900">Welcome</h2>
-              <p className="kiosk-text mx-auto max-w-xl">
-                Let&apos;s help you find the right over-the-counter product for your symptoms —
-                safely and in just a few steps.
-              </p>
+              <h2 className="kiosk-heading mb-3 text-gray-900">{t('welcome.title')}</h2>
+              <p className="kiosk-text mx-auto max-w-xl">{t('welcome.intro')}</p>
             </div>
 
             {/* Step cards */}
             <div className="mb-8 grid gap-4 sm:grid-cols-2">
-              {STEPS.map((step) => (
+              {steps.map((step) => (
                 <div
                   key={step.n}
                   className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-gradient-to-br from-white to-[#f7fafd] p-5"
@@ -95,11 +77,11 @@ export default function KioskWelcomePage() {
             {/* Actions */}
             <div className="space-y-3">
               <Button variant="primary" size="large" fullWidth onClick={handleStart}>
-                I Understand — Let&apos;s Begin
+                {t('welcome.begin')}
                 <span aria-hidden="true">→</span>
               </Button>
               <Button variant="outline" size="medium" fullWidth onClick={() => router.push('/')}>
-                Cancel
+                {t('common.cancel')}
               </Button>
             </div>
           </div>
@@ -108,7 +90,7 @@ export default function KioskWelcomePage() {
 
       {/* Footer */}
       <footer className="px-4 py-5 text-center text-sm text-[#7a899c]">
-        Need immediate assistance? Please speak with a pharmacist at the counter.
+        {t('welcome.footer')}
       </footer>
     </div>
   );

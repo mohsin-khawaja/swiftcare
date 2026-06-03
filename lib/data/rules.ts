@@ -41,6 +41,7 @@ export const SYMPTOM_QUESTION_IDS = ['c3', 'a3'];
 
 /**
  * Human-readable, NON-diagnostic labels for red flags, keyed by question ID.
+ * Used as a fallback when a more specific answer-level label is not available.
  * These describe *why* we are escalating without telling the patient what
  * condition they may have.
  */
@@ -50,11 +51,34 @@ export const RED_FLAG_LABELS: Record<string, string> = {
   h4: 'Warning symptoms reported',
   h5: 'Symptoms lasting longer than expected',
   c2: 'Pregnancy or breastfeeding',
-  c4: 'Serious breathing or chest symptoms reported',
+  c4: 'Serious symptoms reported',
   c5: 'Symptoms lasting longer than expected',
   a2: 'Pregnancy or breastfeeding',
-  a4: 'Signs of a possible severe allergic reaction',
+  a4: 'Severe symptoms reported',
   a5: 'Symptoms lasting longer than expected',
+};
+
+/**
+ * Answer-level red-flag labels, keyed by the (lowercased) answer text. A single
+ * question can group several distinct red flags (e.g. high fever vs. chest
+ * pain), so we prefer the specific matched answer's label over the question's
+ * generic label — giving the patient and pharmacist an accurate, non-diagnostic
+ * reason for the referral.
+ */
+export const RED_FLAG_ANSWER_LABELS: Record<string, string> = {
+  'fever over 101°f': 'High fever reported',
+  'high fever (over 102°f)': 'High fever reported',
+  'chest pain': 'Chest pain reported',
+  'difficulty breathing': 'Difficulty breathing reported',
+  wheezing: 'Wheezing reported',
+  'blood in cough or mucus': 'Blood in cough or mucus reported',
+  'rapid heart rate': 'Rapid heart rate reported',
+  'stiff neck': 'Stiff neck reported',
+  'vision changes': 'Vision changes reported',
+  confusion: 'Confusion reported',
+  'swelling of face or throat': 'Swelling of face or throat reported',
+  'hives all over body': 'Widespread hives reported',
+  dizziness: 'Dizziness reported',
 };
 
 /** Maximum number of products to surface on the results page. */

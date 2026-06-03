@@ -1,0 +1,111 @@
+{
+  "lang": { "label": "语言" },
+  "statusbar": { "tagline": "经药剂师审核的指导" },
+  "common": {
+    "back": "返回",
+    "next": "下一步",
+    "startOver": "重新开始",
+    "cancel": "取消",
+    "speakToPharmacist": "咨询药剂师"
+  },
+  "disclaimer": {
+    "title": "重要医疗提示",
+    "body": "本工具仅提供一般信息，不进行诊断、治疗或开具处方。如需医疗建议，请务必咨询药剂师或医疗专业人员。",
+    "compact": "仅供参考——不能替代药剂师或医生的建议。"
+  },
+  "landing": {
+    "badge": "经药剂师认可的指导",
+    "subtitle": "您值得信赖的自助助手，提供安全、个性化的非处方药推荐。",
+    "start": "开始咨询",
+    "startHint": "约需 1 分钟 · 完全私密",
+    "feature1Title": "基于症状",
+    "feature1Body": "几个关于您感受的简单问题",
+    "feature2Title": "安全优先",
+    "feature2Body": "出现警示信号时自动转介药剂师",
+    "feature3Title": "智能匹配",
+    "feature3Body": "个性化的非处方药选择及清晰指导",
+    "important": "重要提示：",
+    "importantBody": "本工具不进行诊断或开具处方。请务必咨询药剂师或医疗专业人员。",
+    "adminLink": "药房工作人员 · 管理后台",
+    "footer": "SwiftCare OTC · 现代药房自助终端系统"
+  },
+  "welcome": {
+    "headerSubtitle": "自助药房助手",
+    "securePrivate": "安全且私密",
+    "title": "欢迎",
+    "intro": "我们将帮助您安全地找到适合您症状的非处方药，仅需几个步骤。",
+    "step1Title": "选择类别",
+    "step1Body": "告诉我们您需要帮助的症状类型。",
+    "step2Title": "回答几个问题",
+    "step2Body": "关于您感受的快速、简单的问题。",
+    "step3Title": "获得安全推荐",
+    "step3Body": "个性化的非处方药选择——或转介药剂师。",
+    "step4Title": "打印或寻求帮助",
+    "step4Body": "带走一份摘要，或与我们的团队沟通。",
+    "begin": "我已了解——开始吧",
+    "footer": "需要即时帮助？请到柜台咨询药剂师。"
+  },
+  "categories": {
+    "step": "第 1 步，共 3 步",
+    "title": "今天我们能帮您什么？",
+    "subtitle": "请选择最符合您需求的选项。",
+    "headacheTitle": "头痛",
+    "headacheDesc": "缓解头痛和偏头痛",
+    "coughTitle": "咳嗽 / 感冒",
+    "coughDesc": "缓解咳嗽、鼻塞和感冒症状",
+    "allergiesTitle": "过敏",
+    "allergiesDesc": "缓解季节性和环境过敏",
+    "select": "选择",
+    "helpTitle": "不确定该选哪个？",
+    "helpBody": "我们的药房团队很乐意为您指引方向。",
+    "footer": "SwiftCare OTC 自助终端 · 类别选择"
+  },
+  "questionnaire": {
+    "title": "几个快速问题",
+    "subtitle": "您的回答有助于我们推荐安全的产品。",
+    "progress": "第 {current} 题，共 {total} 题",
+    "seeResults": "查看我的结果",
+    "loading": "正在加载问卷…",
+    "answerPrompt": "请先回答问题再继续。",
+    "backConfirm": "确定要返回吗？您的进度将会丢失。",
+    "startOverConfirm": "确定要重新开始吗？您的所有回答都将丢失。",
+    "footer": "SwiftCare OTC 自助终端 · 第 2 步，共 3 步 · 问卷"
+  },
+  "results": {
+    "title": "为您推荐",
+    "subtitle": "个性化的非处方药选择，随时为您准备。",
+    "matched": "匹配到 {count} 种产品",
+    "matchedOne": "匹配到 {count} 种产品",
+    "basedOn": "根据您提供的回答",
+    "reviewed": "已进行安全审核",
+    "oosTitle": "部分匹配的选项已缺货",
+    "oosBody": "{names} — 目前缺货。我们已在下方优先显示有货的替代品。",
+    "activeIngredient": "活性成分",
+    "activeIngredients": "活性成分",
+    "howToUse": "使用方法",
+    "warnings": "警告",
+    "beforeUse": "使用前请注意",
+    "aiTitle": "AI 药剂师助手",
+    "aiBadge": "AI 生成",
+    "aiGenerating": "正在撰写通俗易懂的摘要…",
+    "aiDisclaimer": "以上推荐的 AI 撰写摘要。它不会选择产品，也不能替代药剂师的建议。",
+    "print": "打印摘要",
+    "askPharmacist": "咨询药剂师",
+    "preparing": "正在准备您的推荐…",
+    "footer": "SwiftCare OTC 自助终端 · 第 3 步，共 3 步 · 为您推荐"
+  },
+  "escalation": {
+    "headerTitle": "为您联系药剂师",
+    "headerSubtitle": "我们药房团队的成员已准备好为您提供帮助。",
+    "title": "让我们为您提供合适的帮助",
+    "defaultReason": "药剂师可以针对您的症状提供个性化建议。",
+    "whyTitle": "我们为何建议您咨询药剂师",
+    "counter": "请前往药房柜台——药剂师将很乐意为您提供帮助。",
+    "footer": "需要即时帮助？请到柜台咨询药剂师。"
+  },
+  "empty": {
+    "title": "没有进行中的会话",
+    "message": "目前还没有可显示的推荐。开始快速咨询，即可获得个性化的非处方药选择。",
+    "action": "开始咨询"
+  }
+}

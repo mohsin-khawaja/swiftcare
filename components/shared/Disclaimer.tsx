@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useT } from '@/lib/i18n/LanguageProvider';
 
 interface DisclaimerProps {
   className?: string;
@@ -18,15 +21,15 @@ const ShieldIcon = ({ className = '' }: { className?: string }) => (
 );
 
 export default function Disclaimer({ className = '', variant = 'default' }: DisclaimerProps) {
+  const { t } = useT();
+
   if (variant === 'compact') {
     return (
       <div
         className={`flex items-center justify-center gap-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 px-4 py-3 ${className}`}
       >
         <ShieldIcon className="h-4 w-4 flex-shrink-0 text-amber-600" />
-        <p className="text-sm font-medium text-amber-900">
-          For guidance only — not a substitute for pharmacist or medical advice.
-        </p>
+        <p className="text-sm font-medium text-amber-900">{t('disclaimer.compact')}</p>
       </div>
     );
   }
@@ -39,11 +42,8 @@ export default function Disclaimer({ className = '', variant = 'default' }: Disc
         <ShieldIcon className="h-6 w-6" />
       </div>
       <div>
-        <h3 className="text-base font-semibold text-amber-900">Important medical notice</h3>
-        <p className="mt-1 text-sm leading-relaxed text-amber-800/90">
-          This tool provides general information only and does not diagnose, treat, or prescribe.
-          Always consult a pharmacist or healthcare provider for medical advice.
-        </p>
+        <h3 className="text-base font-semibold text-amber-900">{t('disclaimer.title')}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-amber-800/90">{t('disclaimer.body')}</p>
       </div>
     </div>
   );

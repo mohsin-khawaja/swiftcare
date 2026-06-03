@@ -45,52 +45,92 @@ function relevanceScore(product: Product, symptoms: string[]): number {
   }, 0);
 }
 
+/** A product is available only when it is flagged in stock with units on hand. */
+export function isAvailable(product: Product): boolean {
+  return product.inStock && product.stockLevel > 0;
+}
+
 /**
- * Filter and rank products suitable for the patient.
- *
- * Filters by category, age restrictions, contraindications and stock; then
- * ranks by symptom relevance (and price as a tie-breaker). Assumes the safety
- * check already passed — this never overrides a red flag.
+ * Products that are clinically suitable for the patient — filtered by category,
+ * age restrictions and reported contraindications, then ranked by symptom
+ * relevance. Stock is intentionally NOT considered here so callers can tell the
+ * difference between "not suitable" and "suitable but out of stock".
+ */
+function clinicallyEligible(
+  category: string,
+  responses: ResponseMap,
+  products: Product[]
+): Product[] {
+  const age = extractAge(responses);
+  const blocked = blockedContraindications(responses);
+  const symptoms = reportedSymptoms(responses);
+
+  return products
+    .filter((product) => {
+      if (product.category !== category) return false;
+
+      // Age restrictions.
+      if (age !== undefined) {
+        if (age < product.ageRestrictions.minimumAge) return false;
+        if (
+          product.ageRestrictions.maximumAge !== undefined &&
+          age > product.ageRestrictions.maximumAge
+        ) {
+          return false;
+        }
+      }
+
+      // Contraindications the patient reported.
+      const contraindications = product.contraindications.map((c) => c.toLowerCase());
+      const hasConflict = blocked.some((keyword) =>
+        contraindications.some((c) => c.includes(keyword))
+      );
+      if (hasConflict) return false;
+
+      return true;
+    })
+    .sort((a, b) => {
+      const scoreDiff = relevanceScore(b, symptoms) - relevanceScore(a, symptoms);
+      if (scoreDiff !== 0) return scoreDiff;
+      if (a.price !== b.price) return a.price - b.price;
+      // Tie-break toward better-stocked items to reduce future stockouts.
+      return b.stockLevel - a.stockLevel;
+    });
+}
+
+export interface InventoryMatch {
+  /** In-stock products to recommend, best first. */
+  recommended: Product[];
+  /** Clinically suitable products that are currently out of stock. */
+  unavailable: Product[];
+}
+
+/**
+ * Inventory-aware matching. Ranks clinically suitable products, then splits them
+ * by live stock: in-stock items become recommendations, while suitable-but-out-
+ * of-stock items are returned separately so the UI can offer in-stock
+ * alternatives instead of dead-ending on an unavailable product.
+ */
+export function matchInventory(
+  category: string,
+  responses: ResponseMap,
+  products: Product[] = MOCK_PRODUCTS
+): InventoryMatch {
+  const eligible = clinicallyEligible(category, responses, products);
+  return {
+    recommended: eligible.filter(isAvailable).slice(0, MAX_RECOMMENDATIONS),
+    unavailable: eligible.filter((p) => !isAvailable(p)).slice(0, 3),
+  };
+}
+
+/**
+ * Back-compat helper: the in-stock recommendations only. Prefer
+ * {@link matchInventory} when you also need out-of-stock alternatives.
  */
 export function matchProducts(
   category: string,
   responses: ResponseMap,
   products: Product[] = MOCK_PRODUCTS
 ): Product[] {
-  const age = extractAge(responses);
-  const blocked = blockedContraindications(responses);
-  const symptoms = reportedSymptoms(responses);
-
-  const eligible = products.filter((product) => {
-    if (product.category !== category) return false;
-    if (!product.inStock || product.stockLevel <= 0) return false;
-
-    // Age restrictions.
-    if (age !== undefined) {
-      if (age < product.ageRestrictions.minimumAge) return false;
-      if (
-        product.ageRestrictions.maximumAge !== undefined &&
-        age > product.ageRestrictions.maximumAge
-      ) {
-        return false;
-      }
-    }
-
-    // Contraindications the patient reported.
-    const contraindications = product.contraindications.map((c) => c.toLowerCase());
-    const hasConflict = blocked.some((keyword) =>
-      contraindications.some((c) => c.includes(keyword))
-    );
-    if (hasConflict) return false;
-
-    return true;
-  });
-
-  return eligible
-    .sort((a, b) => {
-      const scoreDiff = relevanceScore(b, symptoms) - relevanceScore(a, symptoms);
-      if (scoreDiff !== 0) return scoreDiff;
-      return a.price - b.price;
-    })
-    .slice(0, MAX_RECOMMENDATIONS);
+  return matchInventory(category, responses, products).recommended;
 }

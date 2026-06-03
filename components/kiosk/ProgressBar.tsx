@@ -1,3 +1,7 @@
+'use client';
+
+import { useT } from '@/lib/i18n/LanguageProvider';
+
 interface ProgressBarProps {
   current: number;
   total: number;
@@ -5,13 +9,14 @@ interface ProgressBarProps {
 }
 
 export default function ProgressBar({ current, total, className = '' }: ProgressBarProps) {
+  const { t } = useT();
   const percentage = (current / total) * 100;
 
   return (
     <div className={`w-full ${className}`}>
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold uppercase tracking-wide text-white/80">
-          Question {current} of {total}
+          {t('questionnaire.progress', { current, total })}
         </span>
         <span className="text-sm font-bold text-white">{Math.round(percentage)}%</span>
       </div>

@@ -3,20 +3,28 @@ import { Recommendation } from './types/recommendation';
 /**
  * Lightweight session bridge between the questionnaire and the results /
  * escalation pages. Uses sessionStorage so the data clears when the kiosk
- * browser tab closes (a fuller React Context lands in Phase 4).
+ * browser tab closes.
  */
 const RECOMMENDATION_KEY = 'swiftcare_recommendation';
 const CATEGORY_KEY = 'swiftcare_category';
+const SYMPTOMS_KEY = 'swiftcare_symptoms';
 
 export interface StoredSession {
   category: string;
   recommendation: Recommendation;
+  /** Reported chief-complaint symptoms, used to give the AI layer context. */
+  symptoms: string[];
 }
 
-export function saveRecommendation(category: string, recommendation: Recommendation): void {
+export function saveRecommendation(
+  category: string,
+  recommendation: Recommendation,
+  symptoms: string[] = []
+): void {
   if (typeof window === 'undefined') return;
   sessionStorage.setItem(CATEGORY_KEY, category);
   sessionStorage.setItem(RECOMMENDATION_KEY, JSON.stringify(recommendation));
+  sessionStorage.setItem(SYMPTOMS_KEY, JSON.stringify(symptoms));
 }
 
 export function loadRecommendation(): StoredSession | null {
@@ -25,7 +33,13 @@ export function loadRecommendation(): StoredSession | null {
   const category = sessionStorage.getItem(CATEGORY_KEY);
   if (!raw || !category) return null;
   try {
-    return { category, recommendation: JSON.parse(raw) as Recommendation };
+    const symptomsRaw = sessionStorage.getItem(SYMPTOMS_KEY);
+    const symptoms = symptomsRaw ? (JSON.parse(symptomsRaw) as string[]) : [];
+    return {
+      category,
+      recommendation: JSON.parse(raw) as Recommendation,
+      symptoms: Array.isArray(symptoms) ? symptoms : [],
+    };
   } catch {
     return null;
   }
@@ -35,4 +49,5 @@ export function clearRecommendation(): void {
   if (typeof window === 'undefined') return;
   sessionStorage.removeItem(RECOMMENDATION_KEY);
   sessionStorage.removeItem(CATEGORY_KEY);
+  sessionStorage.removeItem(SYMPTOMS_KEY);
 }

@@ -8,12 +8,15 @@ import {
   BookOpenText,
   CheckCircle2,
   Info,
+  Loader2,
   MapPin,
   PackageSearch,
+  PackageX,
   Pill,
   Printer,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
 } from 'lucide-react';
 import Button from '@/components/shared/Button';
@@ -21,13 +24,20 @@ import Disclaimer from '@/components/shared/Disclaimer';
 import EmptyState from '@/components/shared/EmptyState';
 import { Recommendation } from '@/lib/types/recommendation';
 import { clearRecommendation, loadRecommendation } from '@/lib/session';
+import { useT } from '@/lib/i18n/LanguageProvider';
+import { ExplanationContext, ExplanationResult } from '@/lib/ai/explanation';
 
 type ViewState = 'loading' | 'ready' | 'empty';
 
 export default function ResultsPage() {
   const router = useRouter();
+  const { t, lang } = useT();
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
+  const [category, setCategory] = useState('');
+  const [symptoms, setSymptoms] = useState<string[]>([]);
   const [view, setView] = useState<ViewState>('loading');
+  const [aiExplanation, setAiExplanation] = useState<ExplanationResult | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   useEffect(() => {
     const stored = loadRecommendation();
@@ -42,8 +52,46 @@ export default function ResultsPage() {
       return;
     }
     setRecommendation(stored.recommendation);
+    setCategory(stored.category);
+    setSymptoms(stored.symptoms);
     setView('ready');
   }, [router]);
+
+  // Fetch the AI explanation for the already-chosen recommendation. This never
+  // affects which products are shown — it only adds a plain-language summary.
+  useEffect(() => {
+    if (view !== 'ready' || !recommendation || recommendation.status !== 'safe') return;
+
+    const controller = new AbortController();
+    setAiLoading(true);
+    const context: ExplanationContext = {
+      category,
+      outcome: 'safe',
+      symptoms,
+      products: (recommendation.products ?? []).map((p) => ({
+        name: p.name,
+        brand: p.brand,
+        activeIngredients: p.activeIngredients,
+        uses: p.uses,
+      })),
+      lang,
+    };
+
+    fetch('/api/explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(context),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<ExplanationResult>) : null))
+      .then((data) => setAiExplanation(data))
+      .catch(() => {
+        /* network error — leave the card hidden; products still shown */
+      })
+      .finally(() => setAiLoading(false));
+
+    return () => controller.abort();
+  }, [view, recommendation, category, symptoms, lang]);
 
   const handleStartOver = () => {
     clearRecommendation();
@@ -58,9 +106,9 @@ export default function ResultsPage() {
     return (
       <EmptyState
         icon={PackageSearch}
-        title="No active session"
-        message="We don't have any recommendations to show yet. Start a quick consultation to get personalized over-the-counter options."
-        actionLabel="Start a Consultation"
+        title={t('empty.title')}
+        message={t('empty.message')}
+        actionLabel={t('empty.action')}
         onAction={() => router.push('/kiosk')}
       />
     );
@@ -71,7 +119,7 @@ export default function ResultsPage() {
       <div className="app-bg screen-min flex items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 h-14 w-14 animate-spin rounded-full border-4 border-[#d6e6f3] border-t-[#0a7ea4]"></div>
-          <p className="text-lg font-medium text-[#5b6b80]">Preparing your recommendations…</p>
+          <p className="text-lg font-medium text-[#5b6b80]">{t('results.preparing')}</p>
         </div>
       </div>
     );
@@ -87,10 +135,8 @@ export default function ResultsPage() {
           <div className="brand-badge mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl">
             <CheckCircle2 className="h-8 w-8 text-white" strokeWidth={2} />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Your Recommendations</h1>
-          <p className="mt-1 text-white/85">
-            Personalized over-the-counter options, ready when you are.
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">{t('results.title')}</h1>
+          <p className="mt-1 text-white/85">{t('results.subtitle')}</p>
         </div>
       </header>
 
@@ -111,16 +157,73 @@ export default function ResultsPage() {
               </span>
               <div>
                 <p className="text-lg font-bold tracking-tight text-gray-900">
-                  {products.length} {products.length === 1 ? 'product' : 'products'} matched
+                  {t(products.length === 1 ? 'results.matchedOne' : 'results.matched', {
+                    count: products.length,
+                  })}
                 </p>
-                <p className="text-sm text-[#5b6b80]">Based on the answers you provided</p>
+                <p className="text-sm text-[#5b6b80]">{t('results.basedOn')}</p>
               </div>
             </div>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-sm font-semibold text-emerald-700">
               <ShieldCheck className="h-4 w-4" strokeWidth={2} />
-              Reviewed for safety
+              {t('results.reviewed')}
             </span>
           </div>
+
+          {/* AI Pharmacist Assistant — explains the recommendation (never chooses it) */}
+          {(aiLoading || aiExplanation) && (
+            <div className="mb-6 overflow-hidden rounded-2xl border border-[#dfe7ff] bg-gradient-to-br from-[#f3f6ff] to-[#eef7f6]">
+              <div className="flex items-center justify-between gap-3 border-b border-[#e4ebfb] px-5 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#7c5cff] to-[#0a7ea4] text-white shadow-sm">
+                    <Sparkles className="h-4 w-4" strokeWidth={2} />
+                  </span>
+                  <span className="text-sm font-semibold text-gray-900">{t('results.aiTitle')}</span>
+                </div>
+                {aiExplanation && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium text-[#5b46cc]">
+                    {t('results.aiBadge')}
+                  </span>
+                )}
+              </div>
+              <div className="px-5 py-4">
+                {aiLoading && !aiExplanation ? (
+                  <div className="flex items-center gap-2 text-[15px] text-[#5b6b80]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#7c5cff]" strokeWidth={2} />
+                    {t('results.aiGenerating')}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-[15px] leading-relaxed text-gray-800">
+                      {aiExplanation?.explanation}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#7a899c]">
+                      {t('results.aiDisclaimer')}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Out-of-stock alternatives notice — inventory-aware */}
+          {recommendation.unavailableMatches && recommendation.unavailableMatches.length > 0 && (
+            <div className="mb-6 flex gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-5">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <PackageX className="h-5 w-5" strokeWidth={1.9} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-amber-900">{t('results.oosTitle')}</p>
+                <p className="mt-0.5 text-[15px] leading-relaxed text-amber-800/90">
+                  {t('results.oosBody', {
+                    names: recommendation.unavailableMatches
+                      .map((p) => `${p.name} (${p.brand})`)
+                      .join(', '),
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Product cards — numbered line items */}
           <div className="mb-8 space-y-6">
@@ -158,7 +261,11 @@ export default function ResultsPage() {
                   <div>
                     <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
                       <Pill className="h-3.5 w-3.5" strokeWidth={2.25} />
-                      Active Ingredient{product.activeIngredients.length > 1 ? 's' : ''}
+                      {t(
+                        product.activeIngredients.length > 1
+                          ? 'results.activeIngredients'
+                          : 'results.activeIngredient'
+                      )}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {product.activeIngredients.map((ing, i) => (
@@ -179,7 +286,7 @@ export default function ResultsPage() {
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                        How to use
+                        {t('results.howToUse')}
                       </p>
                       <p className="mt-0.5 text-[15px] leading-relaxed text-gray-700">
                         {product.usageNote}
@@ -195,7 +302,7 @@ export default function ResultsPage() {
                       </div>
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                          Warnings
+                          {t('results.warnings')}
                         </p>
                         <ul className="mt-1 space-y-1 text-[15px] leading-relaxed text-amber-900">
                           {product.warnings.map((warning, i) => (
@@ -221,7 +328,7 @@ export default function ResultsPage() {
             <div className="surface-card mb-6 p-6">
               <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
                 <Info className="h-5 w-5 text-[#0a7ea4]" strokeWidth={2} />
-                Before you use these
+                {t('results.beforeUse')}
               </h3>
               <ul className="space-y-2">
                 {recommendation.safetyNotes.map((note, i) => (
@@ -244,7 +351,7 @@ export default function ResultsPage() {
         <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center">
           <Button variant="secondary" size="large" onClick={handlePrint} className="sm:flex-1">
             <Printer className="h-5 w-5" strokeWidth={2} />
-            Print Summary
+            {t('results.print')}
           </Button>
           <Button
             variant="outline"
@@ -253,11 +360,11 @@ export default function ResultsPage() {
             className="sm:flex-1"
           >
             <Stethoscope className="h-5 w-5" strokeWidth={2} />
-            Ask a Pharmacist
+            {t('results.askPharmacist')}
           </Button>
           <Button variant="primary" size="large" onClick={handleStartOver} className="sm:flex-1">
             <RotateCcw className="h-5 w-5" strokeWidth={2} />
-            Start Over
+            {t('common.startOver')}
           </Button>
         </div>
       </div>

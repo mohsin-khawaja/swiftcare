@@ -1,0 +1,111 @@
+{
+  "lang": { "label": "Language" },
+  "statusbar": { "tagline": "Pharmacist-reviewed guidance" },
+  "common": {
+    "back": "Back",
+    "next": "Next",
+    "startOver": "Start Over",
+    "cancel": "Cancel",
+    "speakToPharmacist": "Speak with a Pharmacist"
+  },
+  "disclaimer": {
+    "title": "Important medical notice",
+    "body": "This tool provides general information only and does not diagnose, treat, or prescribe. Always consult a pharmacist or healthcare provider for medical advice.",
+    "compact": "For guidance only — not a substitute for pharmacist or medical advice."
+  },
+  "landing": {
+    "badge": "Pharmacist-approved guidance",
+    "subtitle": "Your trusted self-service assistant for safe, personalized over-the-counter recommendations.",
+    "start": "Start Your Consultation",
+    "startHint": "Takes about 1 minute · Completely private",
+    "feature1Title": "Symptom-based",
+    "feature1Body": "A few simple questions about how you feel",
+    "feature2Title": "Safety first",
+    "feature2Body": "Built-in pharmacist escalation for red flags",
+    "feature3Title": "Smart matching",
+    "feature3Body": "Personalized OTC options with clear guidance",
+    "important": "Important:",
+    "importantBody": "This tool does not diagnose or prescribe. Always consult a pharmacist or healthcare provider for medical advice.",
+    "adminLink": "Pharmacy staff · Admin Dashboard",
+    "footer": "SwiftCare OTC · Modern Pharmacy Kiosk System"
+  },
+  "welcome": {
+    "headerSubtitle": "Self-service pharmacy assistant",
+    "securePrivate": "Secure & private",
+    "title": "Welcome",
+    "intro": "Let's help you find the right over-the-counter product for your symptoms — safely and in just a few steps.",
+    "step1Title": "Choose a category",
+    "step1Body": "Tell us the type of symptom you need help with.",
+    "step2Title": "Answer a few questions",
+    "step2Body": "Quick, simple questions about how you feel.",
+    "step3Title": "Get safe recommendations",
+    "step3Body": "Personalized OTC options — or a pharmacist referral.",
+    "step4Title": "Print or ask for help",
+    "step4Body": "Take a summary with you, or speak to our team.",
+    "begin": "I Understand — Let's Begin",
+    "footer": "Need immediate assistance? Please speak with a pharmacist at the counter."
+  },
+  "categories": {
+    "step": "Step 1 of 3",
+    "title": "What can we help with today?",
+    "subtitle": "Choose the option that best describes your needs.",
+    "headacheTitle": "Headache",
+    "headacheDesc": "Pain relief for headaches and migraines",
+    "coughTitle": "Cough / Cold",
+    "coughDesc": "Relief for cough, congestion, and cold symptoms",
+    "allergiesTitle": "Allergies",
+    "allergiesDesc": "Relief for seasonal and environmental allergies",
+    "select": "Select",
+    "helpTitle": "Not sure which to choose?",
+    "helpBody": "Our pharmacy team is happy to point you in the right direction.",
+    "footer": "SwiftCare OTC Kiosk · Category Selection"
+  },
+  "questionnaire": {
+    "title": "A few quick questions",
+    "subtitle": "Your answers help us recommend a safe product.",
+    "progress": "Question {current} of {total}",
+    "seeResults": "See My Results",
+    "loading": "Loading questionnaire…",
+    "answerPrompt": "Please answer the question before continuing.",
+    "backConfirm": "Are you sure you want to go back? Your progress will be lost.",
+    "startOverConfirm": "Are you sure you want to start over? All your answers will be lost.",
+    "footer": "SwiftCare OTC Kiosk · Step 2 of 3 · Questionnaire"
+  },
+  "results": {
+    "title": "Your Recommendations",
+    "subtitle": "Personalized over-the-counter options, ready when you are.",
+    "matched": "{count} products matched",
+    "matchedOne": "{count} product matched",
+    "basedOn": "Based on the answers you provided",
+    "reviewed": "Reviewed for safety",
+    "oosTitle": "Some matching options are out of stock",
+    "oosBody": "{names} — currently unavailable. We've prioritized in-stock alternatives below.",
+    "activeIngredient": "Active Ingredient",
+    "activeIngredients": "Active Ingredients",
+    "howToUse": "How to use",
+    "warnings": "Warnings",
+    "beforeUse": "Before you use these",
+    "aiTitle": "AI Pharmacist Assistant",
+    "aiBadge": "AI-generated",
+    "aiGenerating": "Writing a plain-language summary…",
+    "aiDisclaimer": "An AI-written summary of the recommendation above. It does not choose products or replace pharmacist advice.",
+    "print": "Print Summary",
+    "askPharmacist": "Ask a Pharmacist",
+    "preparing": "Preparing your recommendations…",
+    "footer": "SwiftCare OTC Kiosk · Step 3 of 3 · Your Recommendations"
+  },
+  "escalation": {
+    "headerTitle": "Let's connect you with a pharmacist",
+    "headerSubtitle": "A member of our pharmacy team is ready to help.",
+    "title": "Let's get you the right help",
+    "defaultReason": "A pharmacist can give you personalized advice for your symptoms.",
+    "whyTitle": "Why we're recommending a pharmacist",
+    "counter": "Please approach the pharmacy counter — a pharmacist will be happy to assist you.",
+    "footer": "Need immediate assistance? Please speak with a pharmacist at the counter."
+  },
+  "empty": {
+    "title": "No active session",
+    "message": "We don't have any recommendations to show yet. Start a quick consultation to get personalized over-the-counter options.",
+    "action": "Start a Consultation"
+  }
+}

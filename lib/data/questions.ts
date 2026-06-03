@@ -123,6 +123,7 @@ export const COUGH_COLD_QUESTIONS: Question[] = [
     text: 'Do you have any of the following serious symptoms?',
     type: 'multiple-choice',
     options: [
+      'High fever (over 102°F)',
       'Chest pain',
       'Difficulty breathing',
       'Wheezing',
@@ -132,6 +133,7 @@ export const COUGH_COLD_QUESTIONS: Question[] = [
     ],
     isRedFlag: true,
     redFlagAnswers: [
+      'High fever (over 102°F)',
       'Chest pain',
       'Difficulty breathing',
       'Wheezing',
@@ -224,6 +226,7 @@ export const ALLERGY_QUESTIONS: Question[] = [
       'Swelling of face or throat',
       'Difficulty breathing',
       'Hives all over body',
+      'High fever (over 102°F)',
       'Rapid heart rate',
       'Dizziness',
       'None of the above',
@@ -233,6 +236,7 @@ export const ALLERGY_QUESTIONS: Question[] = [
       'Swelling of face or throat',
       'Difficulty breathing',
       'Hives all over body',
+      'High fever (over 102°F)',
       'Rapid heart rate',
       'Dizziness',
     ],

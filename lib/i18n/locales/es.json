@@ -1,0 +1,111 @@
+{
+  "lang": { "label": "Idioma" },
+  "statusbar": { "tagline": "Orientación revisada por un farmacéutico" },
+  "common": {
+    "back": "Atrás",
+    "next": "Siguiente",
+    "startOver": "Empezar de nuevo",
+    "cancel": "Cancelar",
+    "speakToPharmacist": "Hablar con un farmacéutico"
+  },
+  "disclaimer": {
+    "title": "Aviso médico importante",
+    "body": "Esta herramienta ofrece solo información general y no diagnostica, trata ni receta. Consulte siempre a un farmacéutico o profesional de la salud para obtener consejo médico.",
+    "compact": "Solo orientación: no sustituye el consejo de un farmacéutico o médico."
+  },
+  "landing": {
+    "badge": "Orientación aprobada por farmacéuticos",
+    "subtitle": "Su asistente de autoservicio de confianza para recomendaciones de venta libre seguras y personalizadas.",
+    "start": "Comenzar su consulta",
+    "startHint": "Tarda aproximadamente 1 minuto · Totalmente privado",
+    "feature1Title": "Según síntomas",
+    "feature1Body": "Unas preguntas sencillas sobre cómo se siente",
+    "feature2Title": "Seguridad primero",
+    "feature2Body": "Derivación al farmacéutico ante señales de alerta",
+    "feature3Title": "Coincidencia inteligente",
+    "feature3Body": "Opciones de venta libre personalizadas con orientación clara",
+    "important": "Importante:",
+    "importantBody": "Esta herramienta no diagnostica ni receta. Consulte siempre a un farmacéutico o profesional de la salud.",
+    "adminLink": "Personal de farmacia · Panel de administración",
+    "footer": "SwiftCare OTC · Sistema de quiosco de farmacia moderno"
+  },
+  "welcome": {
+    "headerSubtitle": "Asistente de farmacia de autoservicio",
+    "securePrivate": "Seguro y privado",
+    "title": "Bienvenido",
+    "intro": "Le ayudaremos a encontrar el producto de venta libre adecuado para sus síntomas, de forma segura y en pocos pasos.",
+    "step1Title": "Elija una categoría",
+    "step1Body": "Indíquenos el tipo de síntoma con el que necesita ayuda.",
+    "step2Title": "Responda unas preguntas",
+    "step2Body": "Preguntas rápidas y sencillas sobre cómo se siente.",
+    "step3Title": "Reciba recomendaciones seguras",
+    "step3Body": "Opciones de venta libre personalizadas o derivación al farmacéutico.",
+    "step4Title": "Imprima o pida ayuda",
+    "step4Body": "Llévese un resumen o hable con nuestro equipo.",
+    "begin": "Entiendo — Comencemos",
+    "footer": "¿Necesita ayuda inmediata? Hable con un farmacéutico en el mostrador."
+  },
+  "categories": {
+    "step": "Paso 1 de 3",
+    "title": "¿En qué podemos ayudarle hoy?",
+    "subtitle": "Elija la opción que mejor describa sus necesidades.",
+    "headacheTitle": "Dolor de cabeza",
+    "headacheDesc": "Alivio del dolor de cabeza y la migraña",
+    "coughTitle": "Tos / Resfriado",
+    "coughDesc": "Alivio de la tos, la congestión y los síntomas del resfriado",
+    "allergiesTitle": "Alergias",
+    "allergiesDesc": "Alivio de las alergias estacionales y ambientales",
+    "select": "Seleccionar",
+    "helpTitle": "¿No sabe cuál elegir?",
+    "helpBody": "Nuestro equipo de farmacia estará encantado de orientarle.",
+    "footer": "Quiosco SwiftCare OTC · Selección de categoría"
+  },
+  "questionnaire": {
+    "title": "Unas preguntas rápidas",
+    "subtitle": "Sus respuestas nos ayudan a recomendar un producto seguro.",
+    "progress": "Pregunta {current} de {total}",
+    "seeResults": "Ver mis resultados",
+    "loading": "Cargando el cuestionario…",
+    "answerPrompt": "Responda la pregunta antes de continuar.",
+    "backConfirm": "¿Seguro que desea volver? Se perderá su progreso.",
+    "startOverConfirm": "¿Seguro que desea empezar de nuevo? Se perderán todas sus respuestas.",
+    "footer": "Quiosco SwiftCare OTC · Paso 2 de 3 · Cuestionario"
+  },
+  "results": {
+    "title": "Sus recomendaciones",
+    "subtitle": "Opciones de venta libre personalizadas, listas cuando lo desee.",
+    "matched": "{count} productos coinciden",
+    "matchedOne": "{count} producto coincide",
+    "basedOn": "Según las respuestas que proporcionó",
+    "reviewed": "Revisado por seguridad",
+    "oosTitle": "Algunas opciones que coinciden están agotadas",
+    "oosBody": "{names} — actualmente no disponible. Hemos priorizado alternativas en existencia a continuación.",
+    "activeIngredient": "Principio activo",
+    "activeIngredients": "Principios activos",
+    "howToUse": "Cómo usar",
+    "warnings": "Advertencias",
+    "beforeUse": "Antes de usar estos productos",
+    "aiTitle": "Asistente farmacéutico con IA",
+    "aiBadge": "Generado por IA",
+    "aiGenerating": "Redactando un resumen en lenguaje sencillo…",
+    "aiDisclaimer": "Un resumen escrito por IA de la recomendación anterior. No elige productos ni sustituye el consejo del farmacéutico.",
+    "print": "Imprimir resumen",
+    "askPharmacist": "Consultar a un farmacéutico",
+    "preparing": "Preparando sus recomendaciones…",
+    "footer": "Quiosco SwiftCare OTC · Paso 3 de 3 · Sus recomendaciones"
+  },
+  "escalation": {
+    "headerTitle": "Le conectamos con un farmacéutico",
+    "headerSubtitle": "Un miembro de nuestro equipo de farmacia está listo para ayudar.",
+    "title": "Le ayudaremos a obtener la atención adecuada",
+    "defaultReason": "Un farmacéutico puede darle consejos personalizados para sus síntomas.",
+    "whyTitle": "Por qué le recomendamos un farmacéutico",
+    "counter": "Acérquese al mostrador de farmacia: un farmacéutico estará encantado de ayudarle.",
+    "footer": "¿Necesita ayuda inmediata? Hable con un farmacéutico en el mostrador."
+  },
+  "empty": {
+    "title": "No hay sesión activa",
+    "message": "Aún no tenemos recomendaciones para mostrar. Inicie una consulta rápida para obtener opciones de venta libre personalizadas.",
+    "action": "Iniciar una consulta"
+  }
+}

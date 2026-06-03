@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import Button from '@/components/shared/Button';
+import { useT } from '@/lib/i18n/LanguageProvider';
 
 export default function LandingPage() {
+  const { t } = useT();
   return (
     <div className="app-bg screen-min flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-3xl">
@@ -22,24 +24,21 @@ export default function LandingPage() {
             </div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#cfe0ee] bg-white/70 px-4 py-1.5 text-sm font-medium text-[#0a7ea4]">
               <span className="h-2 w-2 rounded-full bg-[#0e9f82]" />
-              Pharmacist-approved guidance
+              {t('landing.badge')}
             </div>
             <h1 className="kiosk-heading brand-text mb-3">SwiftCare OTC</h1>
-            <p className="kiosk-text mx-auto max-w-xl">
-              Your trusted self-service assistant for safe, personalized over-the-counter
-              recommendations.
-            </p>
+            <p className="kiosk-text mx-auto max-w-xl">{t('landing.subtitle')}</p>
           </div>
 
           {/* Primary CTA */}
           <div className="mb-10">
             <Link href="/kiosk" className="block">
               <Button variant="primary" size="large" fullWidth>
-                Start Your Consultation
+                {t('landing.start')}
                 <span aria-hidden="true">→</span>
               </Button>
             </Link>
-            <p className="mt-3 text-sm text-[#5b6b80]">Takes about 1 minute · Completely private</p>
+            <p className="mt-3 text-sm text-[#5b6b80]">{t('landing.startHint')}</p>
           </div>
 
           {/* Trust features */}
@@ -47,31 +46,31 @@ export default function LandingPage() {
             <Feature
               tint="from-[#e7f1fb] to-[#eff7fe]"
               iconBg="bg-[#0b5cad]"
-              title="Symptom-based"
-              body="A few simple questions about how you feel"
+              title={t('landing.feature1Title')}
+              body={t('landing.feature1Body')}
               icon="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"
             />
             <Feature
               tint="from-[#e6f6f0] to-[#eefbf6]"
               iconBg="bg-[#0e9f82]"
-              title="Safety first"
-              body="Built-in pharmacist escalation for red flags"
+              title={t('landing.feature2Title')}
+              body={t('landing.feature2Body')}
               icon="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"
             />
             <Feature
               tint="from-[#efeafe] to-[#f5f1ff]"
               iconBg="bg-[#7c5cff]"
-              title="Smart matching"
-              body="Personalized OTC options with clear guidance"
+              title={t('landing.feature3Title')}
+              body={t('landing.feature3Body')}
               icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </div>
 
           {/* Inline disclaimer */}
-          <div className="rounded-2xl border border-amber-200/70 bg-amber-50/70 px-5 py-4 text-left">
+          <div className="rounded-2xl border border-amber-200/70 bg-amber-50/70 px-5 py-4 text-start">
             <p className="text-sm leading-relaxed text-amber-900">
-              <strong className="font-semibold">Important:</strong> This tool does not diagnose or
-              prescribe. Always consult a pharmacist or healthcare provider for medical advice.
+              <strong className="font-semibold">{t('landing.important')}</strong>{' '}
+              {t('landing.importantBody')}
             </p>
           </div>
 
@@ -81,14 +80,12 @@ export default function LandingPage() {
               href="/admin"
               className="text-sm font-medium text-[#5b6b80] transition-colors hover:text-[#0a7ea4]"
             >
-              Pharmacy staff · Admin Dashboard →
+              {t('landing.adminLink')} →
             </Link>
           </div>
         </div>
 
-        <p className="mt-6 text-center text-sm text-[#7a899c]">
-          SwiftCare OTC · Modern Pharmacy Kiosk System
-        </p>
+        <p className="mt-6 text-center text-sm text-[#7a899c]">{t('landing.footer')}</p>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { getQuestionsByCategory } from '../data/questions';
 import {
   AGE_QUESTION_IDS,
   MINIMUM_SELF_SERVE_AGE,
+  RED_FLAG_ANSWER_LABELS,
   RED_FLAG_LABELS,
   SENIOR_CAUTION_AGE,
 } from '../data/rules';
@@ -60,16 +61,22 @@ export function checkSafety(
   }
 
   // 2. Question-driven red flags (severity, duration, pregnancy, warning signs).
+  //    A single question can group several distinct red flags, so we report a
+  //    reason per matched answer — preferring the specific answer label and
+  //    falling back to the question's generic label.
   const questions = getQuestionsByCategory(category);
   for (const question of questions) {
     if (!question.isRedFlag || !question.redFlagAnswers) continue;
 
     const given = toAnswerList(responses[question.id]);
     const triggers = question.redFlagAnswers.map((a) => a.toLowerCase());
-    const matched = given.some((g) => triggers.includes(g));
+    const matchedAnswers = given.filter((g) => triggers.includes(g));
 
-    if (matched) {
-      const label = RED_FLAG_LABELS[question.id] ?? 'Symptoms require professional evaluation';
+    for (const answer of matchedAnswers) {
+      const label =
+        RED_FLAG_ANSWER_LABELS[answer] ??
+        RED_FLAG_LABELS[question.id] ??
+        'Symptoms require professional evaluation';
       if (!redFlags.includes(label)) redFlags.push(label);
     }
   }

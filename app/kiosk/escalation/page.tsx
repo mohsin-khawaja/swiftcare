@@ -7,9 +7,11 @@ import Button from '@/components/shared/Button';
 import Disclaimer from '@/components/shared/Disclaimer';
 import { Recommendation } from '@/lib/types/recommendation';
 import { clearRecommendation, loadRecommendation } from '@/lib/session';
+import { useT } from '@/lib/i18n/LanguageProvider';
 
 export default function EscalationPage() {
   const router = useRouter();
+  const { t } = useT();
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
 
   useEffect(() => {
@@ -24,9 +26,7 @@ export default function EscalationPage() {
   };
 
   const isRedFlag = recommendation?.status === 'escalate';
-  const reason =
-    recommendation?.escalationReason ??
-    'A pharmacist can give you personalized advice for your symptoms.';
+  const reason = recommendation?.escalationReason ?? t('escalation.defaultReason');
   const redFlags = recommendation?.redFlags ?? [];
 
   return (
@@ -34,8 +34,8 @@ export default function EscalationPage() {
       {/* Header */}
       <header className="app-header">
         <div className="mx-auto max-w-3xl px-6 py-7 text-center">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Let&apos;s connect you with a pharmacist</h1>
-          <p className="mt-1 text-white/85">A member of our pharmacy team is ready to help.</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('escalation.headerTitle')}</h1>
+          <p className="mt-1 text-white/85">{t('escalation.headerSubtitle')}</p>
         </div>
       </header>
 
@@ -49,7 +49,7 @@ export default function EscalationPage() {
                 <Stethoscope className="h-10 w-10 text-white" strokeWidth={1.9} />
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-                Let&apos;s get you the right help
+                {t('escalation.title')}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-lg leading-relaxed text-[#5b6b80]">{reason}</p>
             </div>
@@ -58,7 +58,7 @@ export default function EscalationPage() {
             {isRedFlag && redFlags.length > 0 && (
               <div className="mb-6 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-5">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
-                  Why we&apos;re recommending a pharmacist
+                  {t('escalation.whyTitle')}
                 </p>
                 <ul className="space-y-1.5">
                   {redFlags.map((flag, i) => (
@@ -76,16 +76,13 @@ export default function EscalationPage() {
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#0a7ea4] text-white">
                 <MapPin className="h-5 w-5" strokeWidth={1.9} />
               </div>
-              <p className="text-[15px] leading-relaxed text-gray-800">
-                Please approach the <span className="font-semibold">pharmacy counter</span> — a
-                pharmacist will be happy to assist you.
-              </p>
+              <p className="text-[15px] leading-relaxed text-gray-800">{t('escalation.counter')}</p>
             </div>
 
             <Disclaimer className="mb-8" />
 
             <Button variant="primary" size="large" fullWidth onClick={handleStartOver}>
-              Start Over
+              {t('common.startOver')}
             </Button>
           </div>
         </div>
@@ -93,7 +90,7 @@ export default function EscalationPage() {
 
       {/* Footer */}
       <footer className="px-4 py-5 text-center text-sm text-[#7a899c]">
-        Need immediate assistance? Please speak with a pharmacist at the counter.
+        {t('escalation.footer')}
       </footer>
     </div>
   );

@@ -6,6 +6,7 @@ interface CategoryCardProps {
   icon: React.ReactNode;
   onClick: () => void;
   color: 'blue' | 'green' | 'purple';
+  selectLabel: string;
 }
 
 export default function CategoryCard({
@@ -14,6 +15,7 @@ export default function CategoryCard({
   icon,
   onClick,
   color,
+  selectLabel,
 }: CategoryCardProps) {
   const tintClasses = {
     blue: 'from-[#eaf3fc] to-white',
@@ -48,7 +50,7 @@ export default function CategoryCard({
       <span
         className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${arrowColor[color]} transition-transform duration-200 group-hover:translate-x-0.5`}
       >
-        Select
+        {selectLabel}
         <span aria-hidden="true">→</span>
       </span>
     </button>

@@ -10,10 +10,15 @@ import { getQuestionsByCategory } from '@/lib/data/questions';
 import { Question } from '@/lib/types/question';
 import { generateRecommendation } from '@/lib/engine/recommendation-engine';
 import { saveRecommendation } from '@/lib/session';
+import { logSession } from '@/lib/analytics';
+import { loadInventory } from '@/lib/inventory';
+import { SYMPTOM_QUESTION_IDS } from '@/lib/data/rules';
+import { useT } from '@/lib/i18n/LanguageProvider';
 
 export default function QuestionnairePage() {
   const router = useRouter();
   const params = useParams();
+  const { t } = useT();
   const category = params.category as string;
 
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -55,14 +60,21 @@ export default function QuestionnairePage() {
 
   const handleNext = () => {
     if (!isCurrentQuestionAnswered()) {
-      alert('Please answer the question before continuing.');
+      alert(t('questionnaire.answerPrompt'));
       return;
     }
 
     if (isLastQuestion) {
-      // Run the rule-based engine and route to the right outcome.
-      const recommendation = generateRecommendation(category, responses);
-      saveRecommendation(category, recommendation);
+      // Run the rule-based engine against the kiosk's live inventory so that
+      // admin stock changes are reflected in recommendations.
+      const recommendation = generateRecommendation(category, responses, loadInventory());
+      // Privacy-safe analytics: chief-complaint symptoms + outcome, never PHI.
+      const symptoms = SYMPTOM_QUESTION_IDS.flatMap((id) => {
+        const answer = responses[id];
+        return Array.isArray(answer) ? answer.map(String) : [];
+      }).filter((s) => s !== 'None of the above');
+      saveRecommendation(category, recommendation, symptoms);
+      logSession(category, recommendation, symptoms);
       if (recommendation.status === 'escalate') {
         router.push('/kiosk/escalation');
       } else {
@@ -76,7 +88,7 @@ export default function QuestionnairePage() {
   const handleBack = () => {
     if (isFirstQuestion) {
       // Ask for confirmation before going back to categories
-      if (confirm('Are you sure you want to go back? Your progress will be lost.')) {
+      if (confirm(t('questionnaire.backConfirm'))) {
         router.push('/kiosk/categories');
       }
     } else {
@@ -85,7 +97,7 @@ export default function QuestionnairePage() {
   };
 
   const handleStartOver = () => {
-    if (confirm('Are you sure you want to start over? All your answers will be lost.')) {
+    if (confirm(t('questionnaire.startOverConfirm'))) {
       router.push('/kiosk');
     }
   };
@@ -95,7 +107,7 @@ export default function QuestionnairePage() {
       <div className="app-bg screen-min flex items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 h-14 w-14 animate-spin rounded-full border-4 border-[#d6e6f3] border-t-[#0a7ea4]"></div>
-          <p className="text-lg font-medium text-[#5b6b80]">Loading questionnaire…</p>
+          <p className="text-lg font-medium text-[#5b6b80]">{t('questionnaire.loading')}</p>
         </div>
       </div>
     );
@@ -105,15 +117,15 @@ export default function QuestionnairePage() {
     return null;
   }
 
-  // Get category display name
+  // Get translated category display name
   const getCategoryName = () => {
     switch (category) {
       case 'headache':
-        return 'Headache';
+        return t('categories.headacheTitle');
       case 'cough-cold':
-        return 'Cough / Cold';
+        return t('categories.coughTitle');
       case 'allergies':
-        return 'Allergies';
+        return t('categories.allergiesTitle');
       default:
         return category;
     }
@@ -130,11 +142,9 @@ export default function QuestionnairePage() {
                 {getCategoryName()}
               </p>
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                A few quick questions
+                {t('questionnaire.title')}
               </h1>
-              <p className="mt-1 text-white/80">
-                Your answers help us recommend a safe product.
-              </p>
+              <p className="mt-1 text-white/80">{t('questionnaire.subtitle')}</p>
             </div>
             <Button
               variant="outline"
@@ -142,7 +152,7 @@ export default function QuestionnairePage() {
               onClick={handleStartOver}
               className="!border-white/40 !bg-white/15 !text-white hover:!bg-white/25"
             >
-              Start Over
+              {t('common.startOver')}
             </Button>
           </div>
           <ProgressBar current={currentQuestionIndex + 1} total={questions.length} />
@@ -167,7 +177,7 @@ export default function QuestionnairePage() {
               onClick={handleBack}
               className="flex-1"
             >
-              ← Back
+              ← {t('common.back')}
             </Button>
             <Button
               variant="primary"
@@ -176,7 +186,7 @@ export default function QuestionnairePage() {
               disabled={!isCurrentQuestionAnswered()}
               className="flex-[1.5]"
             >
-              {isLastQuestion ? 'See My Results ✓' : 'Next →'}
+              {isLastQuestion ? `${t('questionnaire.seeResults')} ✓` : `${t('common.next')} →`}
             </Button>
           </div>
 
@@ -187,7 +197,7 @@ export default function QuestionnairePage() {
 
       {/* Footer */}
       <footer className="px-4 py-5 text-center text-sm text-[#7a899c]">
-        SwiftCare OTC Kiosk · Step 2 of 3 · Questionnaire
+        {t('questionnaire.footer')}
       </footer>
     </div>
   );
