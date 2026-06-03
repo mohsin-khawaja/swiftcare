@@ -1,6 +1,11 @@
+export type Answer = string | string[] | number;
+
+/** Answers collected by the questionnaire, keyed by question ID. */
+export type ResponseMap = Record<string, Answer>;
+
 export interface UserResponse {
   questionId: string;
-  answer: string | string[] | number;
+  answer: Answer;
   timestamp: Date;
 }
 

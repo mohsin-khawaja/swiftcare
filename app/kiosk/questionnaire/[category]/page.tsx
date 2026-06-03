@@ -8,7 +8,8 @@ import ProgressBar from '@/components/kiosk/ProgressBar';
 import QuestionCard from '@/components/kiosk/QuestionCard';
 import { getQuestionsByCategory } from '@/lib/data/questions';
 import { Question } from '@/lib/types/question';
-import { UserResponse } from '@/lib/types/user-response';
+import { generateRecommendation } from '@/lib/engine/recommendation-engine';
+import { saveRecommendation } from '@/lib/session';
 
 export default function QuestionnairePage() {
   const router = useRouter();
@@ -59,13 +60,14 @@ export default function QuestionnairePage() {
     }
 
     if (isLastQuestion) {
-      // Questionnaire complete - for now, show alert
-      // In Phase 3, this will navigate to results page
-      console.log('Questionnaire complete!', { category, responses });
-      alert(
-        `Questionnaire complete! In Phase 3, this will show your product recommendations.\n\nCategory: ${category}\nAnswers: ${Object.keys(responses).length} questions answered`
-      );
-      router.push('/kiosk');
+      // Run the rule-based engine and route to the right outcome.
+      const recommendation = generateRecommendation(category, responses);
+      saveRecommendation(category, recommendation);
+      if (recommendation.status === 'escalate') {
+        router.push('/kiosk/escalation');
+      } else {
+        router.push('/kiosk/results');
+      }
     } else {
       setCurrentQuestionIndex((prev) => prev + 1);
     }
