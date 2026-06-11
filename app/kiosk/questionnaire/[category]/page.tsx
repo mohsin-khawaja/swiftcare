@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Button from '@/components/shared/Button';
 import Disclaimer from '@/components/shared/Disclaimer';
@@ -11,6 +11,7 @@ import { Question } from '@/lib/types/question';
 import { generateRecommendation } from '@/lib/engine/recommendation-engine';
 import { saveRecommendation } from '@/lib/session';
 import { logSession } from '@/lib/analytics';
+import { saveSession } from '@/lib/persistence';
 import { loadInventory } from '@/lib/inventory';
 import { SYMPTOM_QUESTION_IDS } from '@/lib/data/rules';
 import { useT } from '@/lib/i18n/LanguageProvider';
@@ -25,9 +26,14 @@ export default function QuestionnairePage() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string | string[] | number>>({});
   const [isLoading, setIsLoading] = useState(true);
+  // When this consultation began — persisted alongside the result so the
+  // analytics dashboard can report session timestamps and duration. Set on
+  // mount (not at render) to keep the render pure.
+  const startedAtRef = useRef<number>(0);
 
   // Load questions on mount
   useEffect(() => {
+    startedAtRef.current = Date.now();
     const loadedQuestions = getQuestionsByCategory(category);
     if (loadedQuestions.length === 0) {
       // Invalid category, redirect back
@@ -75,6 +81,16 @@ export default function QuestionnairePage() {
       }).filter((s) => s !== 'None of the above');
       saveRecommendation(category, recommendation, symptoms);
       logSession(category, recommendation, symptoms);
+      // Phase 10: persist the full operational record (answers, result,
+      // escalation reason, timestamps) for the analytics dashboard.
+      saveSession({
+        category,
+        questions,
+        responses,
+        recommendation,
+        symptoms,
+        startedAt: startedAtRef.current,
+      });
       if (recommendation.status === 'escalate') {
         router.push('/kiosk/escalation');
       } else {

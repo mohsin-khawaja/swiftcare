@@ -25,6 +25,11 @@
 
   /* Height of the global top status bar */
   --statusbar-h: 2.75rem;
+
+  /* Figma admin console palette (navy sidebar + teal accent) */
+  --admin-navy: #0d1f3c;
+  --admin-blue: #0e6ba8;
+  --admin-teal: #0abfbc;
 }
 
 @theme inline {
@@ -182,6 +187,31 @@ body {
   outline: none;
   box-shadow: var(--ring);
   border-radius: 0.85rem;
+}
+
+/* ---------- Admin console (Figma) ---------- */
+.admin-sidebar {
+  background: var(--admin-navy);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.admin-navlink {
+  border: 1px solid transparent;
+  color: rgba(232, 244, 251, 0.6);
+}
+.admin-navlink:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 244, 251, 0.92);
+}
+.admin-navlink[data-active='true'] {
+  background: rgba(10, 191, 188, 0.12);
+  border-color: rgba(10, 191, 188, 0.2);
+  color: var(--admin-teal);
+}
+.admin-topbar {
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(14, 107, 168, 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
 }
 
 /* ---------- Print styles ---------- */

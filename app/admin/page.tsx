@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation';
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
+  BarChart3,
   CalendarDays,
   ClipboardList,
-  LayoutGrid,
   Package,
   Pencil,
   Pill,
@@ -22,6 +21,7 @@ import Button from '@/components/shared/Button';
 import Card from '@/components/shared/Card';
 import Modal from '@/components/shared/Modal';
 import ProductForm from '@/components/admin/ProductForm';
+import AdminShell, { AdminNavItem } from '@/components/admin/AdminShell';
 import { Product } from '@/lib/types/product';
 import {
   ProductInput,
@@ -68,6 +68,19 @@ export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState<AnalyticsSummary>(EMPTY_SUMMARY);
   // null = closed, 'new' = add form, Product = edit form.
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
+  const [activeNav, setActiveNav] = useState<string>('overview');
+
+  const goToSection = (id: string) => {
+    setActiveNav(id);
+    document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const nav: AdminNavItem[] = [
+    { id: 'overview', label: 'Overview', icon: Activity, onClick: () => goToSection('overview') },
+    { id: 'inventory', label: 'Inventory', icon: Package, onClick: () => goToSection('inventory') },
+    { id: 'rules', label: 'Rules', icon: ScrollText, onClick: () => goToSection('rules') },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3, onClick: () => router.push('/admin/analytics') },
+  ];
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -133,37 +146,32 @@ export default function AdminDashboard() {
     analytics.total === 0 ? 0 : Math.round((count / analytics.total) * 100);
 
   return (
-    <div className="app-bg screen-min p-5 sm:p-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b5cad] to-[#0a7ea4] shadow-lg shadow-[#0a7ea4]/25">
-              <LayoutGrid className="h-6 w-6 text-white" strokeWidth={1.9} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-gray-900">Admin Dashboard</h1>
-              <p className="text-[#5b6b80]">Products, inventory, rules &amp; analytics</p>
-            </div>
-          </div>
-          <Button variant="outline" size="small" onClick={() => router.push('/')}>
-            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-            Back to Home
-          </Button>
-        </div>
-
+    <AdminShell
+      title="Admin Dashboard"
+      subtitle="Products, inventory, rules & analytics"
+      nav={nav}
+      activeNav={activeNav}
+    >
+      <div className="mx-auto w-full max-w-7xl">
         {/* ---------- Usage Overview ---------- */}
+        <div id="section-overview" className="scroll-mt-24" />
         <SectionHeading
           icon={<Activity className="h-5 w-5 text-[#0a7ea4]" strokeWidth={2} />}
           title="Usage Overview"
           subtitle="Recorded from completed kiosk consultations on this device"
           action={
-            analytics.total > 0 ? (
-              <ToolbarButton onClick={handleClearAnalytics} danger>
-                <Trash2 className="h-4 w-4" strokeWidth={2} />
-                Clear data
+            <div className="flex items-center gap-2">
+              <ToolbarButton onClick={() => router.push('/admin/analytics')}>
+                <BarChart3 className="h-4 w-4" strokeWidth={2} />
+                Full analytics
               </ToolbarButton>
-            ) : null
+              {analytics.total > 0 && (
+                <ToolbarButton onClick={handleClearAnalytics} danger>
+                  <Trash2 className="h-4 w-4" strokeWidth={2} />
+                  Clear data
+                </ToolbarButton>
+              )}
+            </div>
           }
         />
 
@@ -321,6 +329,7 @@ export default function AdminDashboard() {
         )}
 
         {/* ---------- Inventory ---------- */}
+        <div id="section-inventory" className="scroll-mt-24" />
         <SectionHeading
           icon={<Package className="h-5 w-5 text-[#0a7ea4]" strokeWidth={2} />}
           title="Inventory Management"
@@ -444,7 +453,7 @@ export default function AdminDashboard() {
         </Card>
 
         {/* ---------- Recommendation Rules (read-only review) ---------- */}
-        <div className="mt-10">
+        <div id="section-rules" className="mt-10 scroll-mt-24">
           <SectionHeading
             icon={<ScrollText className="h-5 w-5 text-[#0a7ea4]" strokeWidth={2} />}
             title="Recommendation Rules"
@@ -487,7 +496,7 @@ export default function AdminDashboard() {
           />
         </Modal>
       )}
-    </div>
+    </AdminShell>
   );
 }
 
