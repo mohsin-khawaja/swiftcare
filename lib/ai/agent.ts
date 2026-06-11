@@ -16,6 +16,7 @@
  * a call fails.
  */
 import { generateText } from './llm-client';
+import { auditAIText } from './safety-audit';
 import {
   ExplanationContext,
   ExplanationResult,
@@ -51,9 +52,18 @@ export async function generatePatientExplanation(
     maxTokens: 220,
   });
 
-  return text
-    ? { explanation: text, source: 'ai' }
-    : { explanation: buildTemplateExplanation(context), source: 'template' };
+  if (text) {
+    // Safety Audit gate: patient copy must point to a pharmacist and must not
+    // name products beyond the engine's choice, diagnose, or dose.
+    const audit = auditAIText(text, {
+      requireDisclaimer: true,
+      allowedProducts: context.products.map((p) => p.name),
+    });
+    if (audit.safe) return { explanation: text, source: 'ai' };
+    console.warn('Patient explanation failed safety audit:', audit.violations);
+  }
+
+  return { explanation: buildTemplateExplanation(context), source: 'template' };
 }
 
 // ---------------------------------------------------------------------------
@@ -81,7 +91,44 @@ export interface PharmacistSummaryResult {
   summary: string;
   /** Warnings rewritten in clear, simple language. */
   safetyNotes: string[];
+  /**
+   * Suggested review questions for the pharmacist. Deterministic — derived from
+   * the category screening rules and the engine's red-flag triggers, NOT
+   * AI-generated, so they stay grounded in the approved clinical logic.
+   */
+  suggestedQuestions: string[];
+  /** Constant reminder that this is decision support, not a diagnosis. */
+  disclaimer: string;
   source: 'ai' | 'template';
+}
+
+const COPILOT_DISCLAIMER =
+  'These are review prompts to support your assessment — not a diagnosis or a ' +
+  'treatment recommendation. Use your clinical judgment.';
+
+/** Category-specific review prompts, mirroring the questionnaire screening focus. */
+const CATEGORY_REVIEW_PROMPTS: Record<string, string[]> = {
+  headache: ['Ask about sudden onset, vision changes, or neck stiffness.'],
+  'cough-cold': ['Ask about fever, breathing difficulty, or symptoms lasting over 10 days.'],
+  allergies: ['Ask about known triggers and any swelling or difficulty breathing.'],
+};
+
+/**
+ * Build grounded review questions from the session. Always covers duration and
+ * severity; adds category-specific prompts, surfaces the flagged concerns, and
+ * closes on the referral reminder.
+ */
+function buildSuggestedQuestions(input: PharmacistSummaryInput): string[] {
+  const questions: string[] = [
+    'Confirm how long symptoms have lasted and whether they are getting worse.',
+    'Ask about symptom severity and any new or unusual symptoms.',
+  ];
+  questions.push(...(CATEGORY_REVIEW_PROMPTS[input.category] ?? []));
+  if (input.redFlags && input.redFlags.length > 0) {
+    questions.push(`Review the flagged concern(s): ${input.redFlags.join('; ')}.`);
+  }
+  questions.push('Consider referral if symptoms are severe, persistent, or you are unsure.');
+  return questions;
 }
 
 const PHARMACIST_SYSTEM =
@@ -165,20 +212,37 @@ function simplifyWarnings(warnings: string[] | undefined): string[] {
   return out;
 }
 
-/** Generate the pharmacist handoff summary + simplified safety notes. */
+/**
+ * Pharmacist Copilot: an AI narrative handoff note plus deterministic decision
+ * support (simplified safety notes, grounded review questions, disclaimer). The
+ * AI writes prose only; the clinical prompts come from the engine's own logic.
+ */
 export async function generatePharmacistSummary(
   input: PharmacistSummaryInput
 ): Promise<PharmacistSummaryResult> {
   const safetyNotes = simplifyWarnings(input.warnings);
+  const suggestedQuestions = buildSuggestedQuestions(input);
   const text = await generateText({
     system: PHARMACIST_SYSTEM,
     prompt: buildPharmacistPrompt(input),
     maxTokens: 260,
   });
 
-  return text
-    ? { summary: text, safetyNotes, source: 'ai' }
-    : { summary: buildTemplatePharmacistSummary(input), safetyNotes, source: 'template' };
+  // Safety Audit gate: the staff note may name the engine's products but must
+  // not invent others, prescribe, or diagnose.
+  let summary = buildTemplatePharmacistSummary(input);
+  let source: 'ai' | 'template' = 'template';
+  if (text) {
+    const audit = auditAIText(text, { allowedProducts: input.productNames ?? [] });
+    if (audit.safe) {
+      summary = text;
+      source = 'ai';
+    } else {
+      console.warn('Pharmacist summary failed safety audit:', audit.violations);
+    }
+  }
+
+  return { summary, safetyNotes, suggestedQuestions, disclaimer: COPILOT_DISCLAIMER, source };
 }
 
 // ---------------------------------------------------------------------------
@@ -230,6 +294,7 @@ export interface AgentOutput {
   patientExplanation: string;
   pharmacistSummary: string;
   safetyNotes: string[];
+  suggestedQuestions: string[];
   refusalMessage?: string;
   source: 'ai' | 'template';
 }
@@ -259,6 +324,7 @@ export async function runAgent(input: AgentInput): Promise<AgentOutput> {
     patientExplanation: patient.explanation,
     pharmacistSummary: pharmacist.summary,
     safetyNotes: pharmacist.safetyNotes,
+    suggestedQuestions: pharmacist.suggestedQuestions,
     ...(refusalMessage ? { refusalMessage } : {}),
     source: patient.source === 'ai' || pharmacist.source === 'ai' ? 'ai' : 'template',
   };

@@ -11,10 +11,13 @@ import {
   CheckCircle2,
   ClipboardList,
   LayoutDashboard,
+  Lightbulb,
   LineChart,
+  Loader2,
   Package,
   Pill,
   ShieldAlert,
+  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -31,6 +34,11 @@ import {
   getPersistedSessions,
   summarize,
 } from '@/lib/persistence';
+import { loadInventory } from '@/lib/inventory';
+import type { AdminInsightsResult } from '@/lib/ai/insights';
+
+/** Stock at or below this level is flagged as "low" for restock insights. */
+const LOW_STOCK_THRESHOLD = 25;
 
 const EMPTY_SUMMARY = summarize([]);
 
@@ -45,7 +53,9 @@ export default function AnalyticsDashboard() {
 
   const [sessions, setSessions] = useState<PersistedSession[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsSummary>(EMPTY_SUMMARY);
-  const [activeNav, setActiveNav] = useState<string>('overview');
+  const [activeNav, setActiveNav] = useState<string>('insights');
+  const [insights, setInsights] = useState<AdminInsightsResult | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
 
   useEffect(() => {
     const stored = getPersistedSessions();
@@ -53,6 +63,52 @@ export default function AnalyticsDashboard() {
     setSessions(stored);
     setAnalytics(summarize(stored));
   }, []);
+
+  // Ask the Admin AI Insights agent to analyze the aggregate operations data.
+  // Aggregate-only and non-PII; never blocks the dashboard and degrades to
+  // deterministic heuristics when AI is unavailable.
+  useEffect(() => {
+    if (analytics.total === 0) return;
+
+    const products = loadInventory();
+    const inventory = {
+      totalProducts: products.length,
+      outOfStock: products.filter((p) => !p.inStock).map((p) => p.name),
+      lowStock: products
+        .filter((p) => p.inStock && p.stockLevel <= LOW_STOCK_THRESHOLD)
+        .map((p) => p.name),
+    };
+
+    const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInsightsLoading(true);
+    fetch('/api/admin-insights', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        total: analytics.total,
+        today: analytics.today,
+        recommendations: analytics.recommendations,
+        escalations: analytics.escalations,
+        escalationRate: analytics.escalationRate,
+        byCategory: analytics.byCategory,
+        topSymptoms: analytics.topSymptoms,
+        topProducts: analytics.topProducts,
+        topEscalationReasons: analytics.topEscalationReasons,
+        trend: analytics.trend,
+        inventory,
+      }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<AdminInsightsResult>) : null))
+      .then((data) => setInsights(data))
+      .catch(() => {
+        /* network error — leave the insights card hidden */
+      })
+      .finally(() => setInsightsLoading(false));
+
+    return () => controller.abort();
+  }, [analytics]);
 
   const handleClear = () => {
     if (!confirm('Permanently clear all recorded sessions on this device?')) return;
@@ -67,6 +123,7 @@ export default function AnalyticsDashboard() {
   };
 
   const nav: AdminNavItem[] = [
+    { id: 'insights', label: 'AI Insights', icon: Lightbulb, onClick: () => goToSection('insights') },
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, onClick: () => goToSection('overview') },
     { id: 'trends', label: 'Trends', icon: LineChart, onClick: () => goToSection('trends') },
     { id: 'breakdowns', label: 'Breakdowns', icon: Activity, onClick: () => goToSection('breakdowns') },
@@ -122,6 +179,11 @@ export default function AnalyticsDashboard() {
         </Card>
       ) : (
         <>
+          {/* ---------- AI Insights ---------- */}
+          <section id="section-insights" className="scroll-mt-24">
+            <InsightsPanel loading={insightsLoading} result={insights} />
+          </section>
+
           {/* ---------- Overview cards ---------- */}
           <section id="section-overview" className="scroll-mt-24">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -366,6 +428,57 @@ function trendDeltas(trend: TrendPoint[]): Deltas {
 // ---------------------------------------------------------------------------
 // Presentational pieces
 // ---------------------------------------------------------------------------
+
+/** AI-generated operational insights (with deterministic-heuristic fallback). */
+function InsightsPanel({
+  loading,
+  result,
+}: {
+  loading: boolean;
+  result: AdminInsightsResult | null;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#dfe7ff] bg-gradient-to-br from-[#f3f6ff] to-[#eef7f6]">
+      <div className="flex items-center justify-between gap-3 border-b border-[#e4ebfb] px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#7c5cff] to-[#0a7ea4] text-white shadow-sm">
+            <Lightbulb className="h-4 w-4" strokeWidth={2} />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-gray-900">AI Operations Insights</p>
+            <p className="text-xs text-[#7a899c]">Aggregate trends — not clinical advice</p>
+          </div>
+        </div>
+        {result && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium text-[#5b46cc]">
+            <Sparkles className="h-3 w-3" strokeWidth={2} />
+            {result.source === 'ai' ? 'AI summary' : 'Heuristic'}
+          </span>
+        )}
+      </div>
+      <div className="px-5 py-4">
+        {loading && !result ? (
+          <div className="flex items-center gap-2 text-[15px] text-[#5b6b80]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#7c5cff]" strokeWidth={2} />
+            Analyzing kiosk operations…
+          </div>
+        ) : (
+          <ul className="space-y-2.5">
+            {result?.insights.map((insight, i) => (
+              <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed text-gray-800">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gradient-to-br from-[#7c5cff] to-[#0a7ea4]"
+                />
+                <span>{insight}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function OverviewCard({
   label,

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { HelpCircle, Loader2 } from 'lucide-react';
 import Button from '@/components/shared/Button';
 import Disclaimer from '@/components/shared/Disclaimer';
 import ProgressBar from '@/components/kiosk/ProgressBar';
@@ -15,6 +16,14 @@ import { saveSession } from '@/lib/persistence';
 import { loadInventory } from '@/lib/inventory';
 import { SYMPTOM_QUESTION_IDS } from '@/lib/data/rules';
 import { useT } from '@/lib/i18n/LanguageProvider';
+import type { ClarificationResult } from '@/lib/ai/clarification';
+
+/** Render any answer value as a short readable string for the clarification agent. */
+function formatAnswer(value: string | string[] | number | undefined): string {
+  if (value === undefined) return '(no answer)';
+  if (Array.isArray(value)) return value.join(', ');
+  return String(value);
+}
 
 export default function QuestionnairePage() {
   const router = useRouter();
@@ -26,6 +35,11 @@ export default function QuestionnairePage() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string | string[] | number>>({});
   const [isLoading, setIsLoading] = useState(true);
+  // Clarification Agent: a one-time, non-blocking follow-up question shown before
+  // the engine runs if answers look vague/contradictory. Never loops, never blocks.
+  const [clarification, setClarification] = useState<string | null>(null);
+  const [clarifying, setClarifying] = useState(false);
+  const [clarificationAsked, setClarificationAsked] = useState(false);
   // When this consultation began — persisted alongside the result so the
   // analytics dashboard can report session timestamps and duration. Set on
   // mount (not at render) to keep the render pure.
@@ -40,6 +54,7 @@ export default function QuestionnairePage() {
       router.push('/kiosk/categories');
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuestions(loadedQuestions);
     setIsLoading(false);
   }, [category, router]);
@@ -64,41 +79,84 @@ export default function QuestionnairePage() {
     }));
   };
 
-  const handleNext = () => {
+  // Run the rule-based engine and route to the result. The engine remains the
+  // single source of truth — the clarification step never alters its input.
+  const runEngineAndNavigate = () => {
+    // Run the rule-based engine against the kiosk's live inventory so that
+    // admin stock changes are reflected in recommendations.
+    const recommendation = generateRecommendation(category, responses, loadInventory());
+    // Privacy-safe analytics: chief-complaint symptoms + outcome, never PHI.
+    const symptoms = SYMPTOM_QUESTION_IDS.flatMap((id) => {
+      const answer = responses[id];
+      return Array.isArray(answer) ? answer.map(String) : [];
+    }).filter((s) => s !== 'None of the above');
+    saveRecommendation(category, recommendation, symptoms);
+    logSession(category, recommendation, symptoms);
+    // Phase 10: persist the full operational record (answers, result,
+    // escalation reason, timestamps) for the analytics dashboard.
+    saveSession({
+      category,
+      questions,
+      responses,
+      recommendation,
+      symptoms,
+      startedAt: startedAtRef.current,
+    });
+    if (recommendation.status === 'escalate') {
+      router.push('/kiosk/escalation');
+    } else {
+      router.push('/kiosk/results');
+    }
+  };
+
+  // Ask the Clarification Agent once, before finishing. Returns a follow-up
+  // question or null. Any failure resolves to null (proceed) — never blocks.
+  const checkClarification = async (): Promise<string | null> => {
+    setClarifying(true);
+    try {
+      const answers = questions
+        .filter((q) => responses[q.id] !== undefined)
+        .map((q) => ({ question: q.text, answer: formatAnswer(responses[q.id]) }));
+      const res = await fetch('/api/clarify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category, answers }),
+      });
+      const data = res.ok ? ((await res.json()) as ClarificationResult) : null;
+      return data?.question ?? null;
+    } catch {
+      return null;
+    } finally {
+      setClarifying(false);
+      setClarificationAsked(true);
+    }
+  };
+
+  const handleNext = async () => {
     if (!isCurrentQuestionAnswered()) {
       alert(t('questionnaire.answerPrompt'));
       return;
     }
 
     if (isLastQuestion) {
-      // Run the rule-based engine against the kiosk's live inventory so that
-      // admin stock changes are reflected in recommendations.
-      const recommendation = generateRecommendation(category, responses, loadInventory());
-      // Privacy-safe analytics: chief-complaint symptoms + outcome, never PHI.
-      const symptoms = SYMPTOM_QUESTION_IDS.flatMap((id) => {
-        const answer = responses[id];
-        return Array.isArray(answer) ? answer.map(String) : [];
-      }).filter((s) => s !== 'None of the above');
-      saveRecommendation(category, recommendation, symptoms);
-      logSession(category, recommendation, symptoms);
-      // Phase 10: persist the full operational record (answers, result,
-      // escalation reason, timestamps) for the analytics dashboard.
-      saveSession({
-        category,
-        questions,
-        responses,
-        recommendation,
-        symptoms,
-        startedAt: startedAtRef.current,
-      });
-      if (recommendation.status === 'escalate') {
-        router.push('/kiosk/escalation');
-      } else {
-        router.push('/kiosk/results');
+      // One-time clarification pass before the engine runs.
+      if (!clarificationAsked) {
+        const question = await checkClarification();
+        if (question) {
+          setClarification(question);
+          return; // show the nudge; patient decides whether to revise or continue
+        }
       }
+      runEngineAndNavigate();
     } else {
       setCurrentQuestionIndex((prev) => prev + 1);
     }
+  };
+
+  // From the clarification nudge: jump back to review answers from the start.
+  const handleReviewAnswers = () => {
+    setClarification(null);
+    setCurrentQuestionIndex(0);
   };
 
   const handleBack = () => {
@@ -185,26 +243,75 @@ export default function QuestionnairePage() {
             onChange={handleAnswerChange}
           />
 
+          {/* Clarification nudge — one safe follow-up before the engine runs */}
+          {clarification && (
+            <div className="mb-6 overflow-hidden rounded-2xl border border-[#dfe7ff] bg-gradient-to-br from-[#f3f6ff] to-[#eef7f6]">
+              <div className="flex items-center gap-2.5 border-b border-[#e4ebfb] px-5 py-3">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#7c5cff] to-[#0a7ea4] text-white shadow-sm">
+                  <HelpCircle className="h-4 w-4" strokeWidth={2} />
+                </span>
+                <span className="text-sm font-semibold text-gray-900">One quick check</span>
+              </div>
+              <div className="px-5 py-4">
+                <p className="text-[15px] leading-relaxed text-gray-800">{clarification}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#7a899c]">
+                  You can update your answers or continue — your results are based on the answers
+                  you provide.
+                </p>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    variant="outline"
+                    size="large"
+                    onClick={handleReviewAnswers}
+                    className="sm:flex-1"
+                  >
+                    {t('common.back')} — review answers
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="large"
+                    onClick={runEngineAndNavigate}
+                    className="sm:flex-[1.5]"
+                  >
+                    {t('questionnaire.seeResults')} ✓
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Navigation Buttons */}
-          <div className="mb-6 flex gap-4">
-            <Button
-              variant="outline"
-              size="large"
-              onClick={handleBack}
-              className="flex-1"
-            >
-              ← {t('common.back')}
-            </Button>
-            <Button
-              variant="primary"
-              size="large"
-              onClick={handleNext}
-              disabled={!isCurrentQuestionAnswered()}
-              className="flex-[1.5]"
-            >
-              {isLastQuestion ? `${t('questionnaire.seeResults')} ✓` : `${t('common.next')} →`}
-            </Button>
-          </div>
+          {!clarification && (
+            <div className="mb-6 flex gap-4">
+              <Button
+                variant="outline"
+                size="large"
+                onClick={handleBack}
+                className="flex-1"
+                disabled={clarifying}
+              >
+                ← {t('common.back')}
+              </Button>
+              <Button
+                variant="primary"
+                size="large"
+                onClick={handleNext}
+                disabled={!isCurrentQuestionAnswered() || clarifying}
+                className="flex-[1.5]"
+              >
+                {clarifying ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" strokeWidth={2} />
+                    {t('results.preparing')}
+                  </>
+                ) : isLastQuestion ? (
+                  `${t('questionnaire.seeResults')} ✓`
+                ) : (
+                  `${t('common.next')} →`
+                )}
+              </Button>
+            </div>
+          )}
 
           {/* Disclaimer */}
           <Disclaimer variant="compact" />

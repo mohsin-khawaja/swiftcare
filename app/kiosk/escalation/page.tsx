@@ -148,6 +148,7 @@ export default function EscalationPage() {
                   ) : (
                     <>
                       <p className="text-[15px] leading-relaxed text-gray-800">{handoff?.summary}</p>
+
                       {handoff && handoff.safetyNotes.length > 0 && (
                         <ul className="mt-3 space-y-1.5 border-t border-[#e4ebfb] pt-3">
                           {handoff.safetyNotes.map((note, i) => (
@@ -160,6 +161,31 @@ export default function EscalationPage() {
                             </li>
                           ))}
                         </ul>
+                      )}
+
+                      {handoff && handoff.suggestedQuestions.length > 0 && (
+                        <div className="mt-3 border-t border-[#e4ebfb] pt-3">
+                          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[#5b46cc]">
+                            Suggested review points
+                          </p>
+                          <ul className="space-y-1.5">
+                            {handoff.suggestedQuestions.map((q, i) => (
+                              <li key={i} className="flex gap-2 text-sm leading-relaxed text-gray-700">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-[#0a7ea4]"
+                                />
+                                <span>{q}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {handoff?.disclaimer && (
+                        <p className="mt-3 border-t border-[#e4ebfb] pt-3 text-xs leading-relaxed text-[#7a899c]">
+                          {handoff.disclaimer}
+                        </p>
                       )}
                     </>
                   )}
